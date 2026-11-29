@@ -41,7 +41,8 @@ func GetPostByID(ctx context.Context, id int) (*Post, error) {
 	post, err := db.Get[Post](
 		ctx,
 		`
-		SELECT id, path, title, content, date, format, published
+		SELECT id, path, title, content, date, format, published,
+		`+roughWordCount+` AS words
 		FROM posts
 		WHERE id = $1
 	`,
@@ -68,6 +69,27 @@ func CreatePost(ctx context.Context, path, title string) (int, error) {
 	).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("failed to create post: %w", err)
+	}
+	return id, nil
+}
+
+func CreateDraftPost(ctx context.Context, path, title, content, date, format string) (int, error) {
+	var id int
+	err := db.QueryRow(
+		ctx,
+		`
+		INSERT INTO posts (path, title, content, date, format, published)
+		VALUES ($1, $2, $3, $4, $5, false)
+		RETURNING id
+	`,
+		path,
+		title,
+		content,
+		date,
+		format,
+	).Scan(&id)
+	if err != nil {
+		return 0, fmt.Errorf("failed to create draft post: %w", err)
 	}
 	return id, nil
 }

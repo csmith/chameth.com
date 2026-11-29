@@ -21,6 +21,7 @@ import (
 )
 
 func RegisterRoutes(rm *routing.Manager, tc client.Client) {
+	registerAPIRoutes(rm)
 	crud.Register(
 		rm.Admin,
 		"/posts",

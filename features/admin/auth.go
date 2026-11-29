@@ -40,7 +40,9 @@ func OIDCClient() (issuer, clientID, clientSecret string) {
 }
 
 // requireLogin puts every page served by next behind a login, using the
-// -oidc-* flags. With -no-login it returns next unchanged.
+// -oidc-* flags, except under /api, which takes only bearer tokens whose
+// audience is the admin site's base URL. With -no-login it returns next
+// unchanged.
 func requireLogin(next http.Handler, baseURL func(context.Context) (string, error)) (http.Handler, error) {
 	if *noLogin {
 		slog.Warn("Serving the admin interface without a login")
@@ -53,6 +55,7 @@ func requireLogin(next http.Handler, baseURL func(context.Context) (string, erro
 			ClientSecret: *oidcClientSecret,
 			SessionKey:   *oidcSessionKey,
 			BaseURLFunc:  baseURL,
+			BearerPrefix: "/api",
 		},
 	)
 	if err != nil {
