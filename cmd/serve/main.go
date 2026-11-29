@@ -189,6 +189,7 @@ func serviceTokens() (*oidc.ClientCredentials, error) {
 		clientID,
 		clientSecret,
 		oidc.WithHTTPClient(&http.Client{Timeout: 10 * time.Second}),
+		oidc.WithPocketID(),
 	)
 }
 

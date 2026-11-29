@@ -14,7 +14,7 @@ import (
 
 	"chameth.com/chameth.com/content"
 	"chameth.com/chameth.com/content/markdown"
-	"chameth.com/chameth.com/external/temporal"
+	xtemporal "chameth.com/x/temporal"
 	"github.com/pgvector/pgvector-go"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
@@ -39,21 +39,21 @@ const (
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		temporal.RunWorker(
+		xtemporal.KeepWorkerRunning(
 			ctx,
-			tc,
-			embeddingTaskQueue,
-			// One embedding at a time, so a backlog doesn't swamp Ollama.
-			worker.Options{MaxConcurrentActivityExecutionSize: 1},
-			func(w worker.Registry) {
+			func() xtemporal.Worker {
+				// One embedding at a time, so a backlog doesn't swamp Ollama.
+				w := worker.New(tc, embeddingTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 1})
 				w.RegisterWorkflowWithOptions(embedPostWorkflow, workflow.RegisterOptions{Name: embeddingWorkflowName})
 				w.RegisterActivityWithOptions(generateAndStore, activity.RegisterOptions{Name: embeddingActivityName})
+				return w
 			},
-			func() {
+			xtemporal.WithWorkerLogger(slog.With("task_queue", embeddingTaskQueue)),
+			xtemporal.WithOnStart(func() {
 				if err := embedMissingPosts(ctx, tc); err != nil {
 					slog.Error("Failed to start embedding missing posts", "error", err)
 				}
-			},
+			}),
 		)
 	}
 }

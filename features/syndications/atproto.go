@@ -12,10 +12,10 @@ import (
 
 	"chameth.com/chameth.com/content/markdown"
 	"chameth.com/chameth.com/external/atproto"
-	"chameth.com/chameth.com/external/temporal"
 	"chameth.com/chameth.com/features/media"
 	"chameth.com/chameth.com/features/posts"
 	"chameth.com/chameth.com/templates"
+	xtemporal "chameth.com/x/temporal"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
@@ -47,22 +47,22 @@ const (
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		temporal.RunWorker(
+		xtemporal.KeepWorkerRunning(
 			ctx,
-			tc,
-			taskQueue,
-			worker.Options{},
-			func(w worker.Registry) {
+			func() xtemporal.Worker {
+				w := worker.New(tc, taskQueue, worker.Options{})
 				w.RegisterWorkflowWithOptions(syndicatePostWorkflow, workflow.RegisterOptions{Name: workflowName})
 				w.RegisterActivityWithOptions(documentActivity, activity.RegisterOptions{Name: documentActivityName})
 				w.RegisterActivityWithOptions(blueskyActivity, activity.RegisterOptions{Name: blueskyActivityName})
 				w.RegisterActivityWithOptions(storeActivity, activity.RegisterOptions{Name: storeActivityName})
+				return w
 			},
-			func() {
+			xtemporal.WithWorkerLogger(slog.With("task_queue", taskQueue)),
+			xtemporal.WithOnStart(func() {
 				if err := SyndicateAllPosts(ctx, tc); err != nil {
 					slog.Error("Failed to start post syndication", "error", err)
 				}
-			},
+			}),
 		)
 	}
 }

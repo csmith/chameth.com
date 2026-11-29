@@ -8,8 +8,8 @@ import (
 	"net"
 	"time"
 
-	"chameth.com/chameth.com/external/temporal"
 	"chameth.com/chameth.com/features/metrics"
+	xtemporal "chameth.com/x/temporal"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
@@ -45,18 +45,17 @@ func startWorkflow(ctx context.Context, tc client.Client, sub submission) error 
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		temporal.RunWorker(
+		xtemporal.KeepWorkerRunning(
 			ctx,
-			tc,
-			taskQueue,
-			worker.Options{},
-			func(w worker.Registry) {
+			func() xtemporal.Worker {
+				w := worker.New(tc, taskQueue, worker.Options{})
 				w.RegisterWorkflowWithOptions(contactWorkflow, workflow.RegisterOptions{Name: workflowName})
 				w.RegisterActivityWithOptions(checksActivity, activity.RegisterOptions{Name: checksActivityName})
 				w.RegisterActivityWithOptions(recordActivity, activity.RegisterOptions{Name: recordActivityName})
 				w.RegisterActivityWithOptions(sendActivity, activity.RegisterOptions{Name: sendActivityName})
+				return w
 			},
-			nil,
+			xtemporal.WithWorkerLogger(slog.With("task_queue", taskQueue)),
 		)
 	}
 }

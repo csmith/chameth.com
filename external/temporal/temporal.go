@@ -4,13 +4,10 @@ package temporal
 import (
 	"context"
 	"flag"
-	"log/slog"
-	"time"
 
 	"chameth.com/x/oidc"
 	xtemporal "chameth.com/x/temporal"
 	"go.temporal.io/sdk/client"
-	"go.temporal.io/sdk/worker"
 	"tailscale.com/tsnet"
 )
 
@@ -37,44 +34,4 @@ func New(ts *tsnet.Server, tokens *oidc.ClientCredentials) (client.Client, error
 		token = tokens.TokenFunc(*resource)
 	}
 	return client.NewLazyClient(xtemporal.ClientOptions(*address, *namespace, token, xtemporal.WithDialer(ts.Dial)))
-}
-
-var workerRetryInterval = time.Minute
-
-// RunWorker runs a worker for the task queue until ctx is cancelled. The
-// frontend may be unreachable at boot (tailnet or Temporal down), and a running
-// worker stops itself if a poll keeps failing with a persistent error, so both
-// are retried rather than giving up. A worker can't be started again after an
-// error, so each attempt builds and registers a new one. onStart is called each
-// time a worker is up.
-func RunWorker(
-	ctx context.Context,
-	tc client.Client,
-	taskQueue string,
-	options worker.Options,
-	register func(worker.Registry),
-	onStart func(),
-) {
-	for {
-		w := worker.New(tc, taskQueue, options)
-		register(w)
-		// Start is memoized, so starting here lets onStart run once the worker
-		// is up, and xtemporal.RunWorker then just gets the same result.
-		err := w.Start()
-		if err == nil {
-			if onStart != nil {
-				onStart()
-			}
-			err = xtemporal.RunWorker(ctx, w)
-		}
-		if err == nil {
-			return
-		}
-		slog.Error("Temporal worker failed", "task_queue", taskQueue, "error", err)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(workerRetryInterval):
-		}
-	}
 }

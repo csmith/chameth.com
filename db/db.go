@@ -7,12 +7,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"net/url"
 	"time"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/pgx/v5"
-	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"chameth.com/x/postgres"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 )
@@ -46,23 +43,7 @@ func Init(queryLogFn func(context.Context)) error {
 	db.SetConnMaxLifetime(5 * time.Minute)
 	db.SetConnMaxIdleTime(2 * time.Minute)
 
-	sourceDriver, err := iofs.New(migrationsFS, "migrations")
-	if err != nil {
-		return fmt.Errorf("failed to create migration source: %w", err)
-	}
-
-	migrateURL, err := url.Parse(*connString)
-	if err != nil {
-		return fmt.Errorf("failed to parse database connection string: %w", err)
-	}
-	migrateURL.Scheme = "pgx5"
-
-	m, err := migrate.NewWithSourceInstance("iofs", sourceDriver, migrateURL.String())
-	if err != nil {
-		return fmt.Errorf("failed to create migration instance: %w", err)
-	}
-
-	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+	if err := postgres.Migrate(migrationsFS, "migrations", *connString); err != nil {
 		return fmt.Errorf("failed to apply migrations: %w", err)
 	}
 
