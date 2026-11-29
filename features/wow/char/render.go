@@ -26,6 +26,7 @@ func buildData(c *wow.Character, imagePath string) Data {
 	data := Data{
 		Name:       p.Name,
 		Realm:      p.Realm,
+		Ruleset:    p.Ruleset,
 		Level:      p.Level,
 		Class:      p.Class,
 		Race:       p.Race,

@@ -14,6 +14,7 @@ type Character struct {
 	Game        string       `json:"game"`
 	Realm       string       `json:"realm"`
 	Name        string       `json:"name"`
+	Surname     string       `json:"surname"`
 	BlizzardID  int          `json:"blizzard_id"`
 	Profile     *Profile     `json:"profile"`
 	Professions *Professions `json:"professions"`
@@ -24,7 +25,9 @@ type Character struct {
 type Profile struct {
 	CapturedAt        time.Time `json:"captured_at"`
 	Name              string    `json:"name"`
+	Surname           string    `json:"surname"`
 	Realm             string    `json:"realm"`
+	Ruleset           string    `json:"ruleset"`
 	Gender            string    `json:"gender"`
 	Faction           string    `json:"faction"`
 	Race              string    `json:"race"`
@@ -86,6 +89,22 @@ func GetCharacter(ctx context.Context, client *http.Client, realm, name, at stri
 		ogreStream,
 		client,
 		twowords.Path("/api/wow/characters/%s/%s", realm, name),
+		twowords.Query{"at": at},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &character, nil
+}
+
+// GetForeverCharacter fetches a WoW: Forever character by its key: the first
+// name and surname joined by a hyphen.
+func GetForeverCharacter(ctx context.Context, client *http.Client, key, at string) (*Character, error) {
+	character, err := twowords.GetJSON[Character](
+		ctx,
+		ogreStream,
+		client,
+		twowords.Path("/api/forever/characters/%s", key),
 		twowords.Query{"at": at},
 	)
 	if err != nil {

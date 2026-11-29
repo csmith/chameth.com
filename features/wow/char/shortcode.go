@@ -2,9 +2,9 @@ package char
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"chameth.com/chameth.com/features/shortcodes"
@@ -13,8 +13,9 @@ import (
 )
 
 const (
-	shortcodeVersion = 1
-	refreshFrequency = 4 * time.Hour
+	shortcodeVersion        = 1
+	foreverShortcodeVersion = 1
+	refreshFrequency        = 4 * time.Hour
 )
 
 func RegisterShortcodes(mgr *shortcodes.Manager, ts *tsnet.Server) {
@@ -26,14 +27,23 @@ func RegisterShortcodes(mgr *shortcodes.Manager, ts *tsnet.Server) {
 		},
 		render,
 	)
+	mgr.RegisterData(
+		"foreverchar",
+		foreverShortcodeVersion,
+		func(ctx context.Context, args []string) (shortcodes.Result[Data], error) {
+			return retrieveForever(ctx, ts.HTTPClient(), args)
+		},
+		renderForever,
+	)
 }
 
-func parseArgs(args []string) (realm, name string, at time.Time, err error) {
+// Both shortcodes take two identifying arguments and an optional date.
+func parseArgs(shortcode, usage string, args []string) (first, second string, at time.Time, err error) {
 	if len(args) < 2 || len(args) > 3 {
-		return "", "", time.Time{}, errors.New("wowchar requires 2 or 3 arguments (realm character [date])")
+		return "", "", time.Time{}, fmt.Errorf("%s requires 2 or 3 arguments (%s [date])", shortcode, usage)
 	}
 
-	realm, name = args[0], args[1]
+	first, second = args[0], args[1]
 	if len(args) == 3 {
 		at, err = time.Parse("2006-01-02", args[2])
 		if err != nil {
@@ -41,21 +51,16 @@ func parseArgs(args []string) (realm, name string, at time.Time, err error) {
 		}
 	}
 
-	return realm, name, at, nil
+	return first, second, at, nil
 }
 
 func retrieve(ctx context.Context, client *http.Client, args []string) (shortcodes.Result[Data], error) {
-	realm, name, at, err := parseArgs(args)
+	realm, name, at, err := parseArgs("wowchar", "realm character", args)
 	if err != nil {
 		return shortcodes.Result[Data]{}, err
 	}
 
-	atParam := ""
-	if !at.IsZero() {
-		atParam = at.Format("2006-01-02")
-	}
-
-	c, err := wow.GetCharacter(ctx, client, realm, name, atParam)
+	c, err := wow.GetCharacter(ctx, client, realm, name, atParam(at))
 	if err != nil {
 		return shortcodes.Result[Data]{}, fmt.Errorf("failed to fetch character: %w", err)
 	}
@@ -63,7 +68,7 @@ func retrieve(ctx context.Context, client *http.Client, args []string) (shortcod
 		return shortcodes.Result[Data]{}, fmt.Errorf("character %s-%s has no profile data", name, realm)
 	}
 
-	imagePath, err := ensurePortrait(ctx, client, c, at)
+	imagePath, err := ensurePortrait(ctx, client, c, at, livePortraitPath(c.Profile.Name), c.Profile.Name)
 	if err != nil {
 		return shortcodes.Result[Data]{}, fmt.Errorf("failed to rehost portrait: %w", err)
 	}
@@ -74,6 +79,71 @@ func retrieve(ctx context.Context, client *http.Client, args []string) (shortcod
 	}, nil
 }
 
+func retrieveForever(ctx context.Context, client *http.Client, args []string) (shortcodes.Result[Data], error) {
+	first, surname, at, err := parseArgs("foreverchar", "firstname surname", args)
+	if err != nil {
+		return shortcodes.Result[Data]{}, err
+	}
+	key := foreverKey(first, surname)
+
+	c, err := wow.GetForeverCharacter(ctx, client, key, atParam(at))
+	if err != nil {
+		return shortcodes.Result[Data]{}, fmt.Errorf("failed to fetch character: %w", err)
+	}
+	if c.Profile == nil {
+		return shortcodes.Result[Data]{}, fmt.Errorf("character %s has no profile data", key)
+	}
+
+	fullName := strings.TrimSpace(c.Profile.Name + " " + c.Profile.Surname)
+	imagePath, err := ensurePortrait(ctx, client, c, at, foreverPortraitPath(key), fullName)
+	if err != nil {
+		return shortcodes.Result[Data]{}, fmt.Errorf("failed to rehost portrait: %w", err)
+	}
+
+	data := buildData(c, imagePath)
+	data.Name = fullName
+	return shortcodes.Result[Data]{
+		Data:      data,
+		RefreshAt: shortcodes.RefreshUntil(refreshFrequency, at),
+	}, nil
+}
+
 func render(_ []string, data Data, _ *shortcodes.Context) (string, error) {
+	data.Links = []Link{
+		{
+			Label: "View on blizzard.com",
+			URL:   "https://worldofwarcraft.blizzard.com/en-gb/character/eu/" + data.RealmLower + "/" + data.NameLower,
+		},
+		{
+			Label: "View on raider.io",
+			URL:   "https://raider.io/characters/eu/" + data.RealmLower + "/" + data.Name,
+		},
+	}
 	return renderTemplate(data)
+}
+
+func renderForever(args []string, data Data, _ *shortcodes.Context) (string, error) {
+	first, surname, _, err := parseArgs("foreverchar", "firstname surname", args)
+	if err != nil {
+		return "", err
+	}
+	data.Links = []Link{
+		{
+			Label: "View on blizzard.com",
+			URL: "https://worldofwarcraft.blizzard.com/en-gb/forever/eu/armory/character/" +
+				foreverKey(first, surname),
+		},
+	}
+	return renderTemplate(data)
+}
+
+func foreverKey(first, surname string) string {
+	return strings.ToLower(first + "-" + surname)
+}
+
+func atParam(at time.Time) string {
+	if at.IsZero() {
+		return ""
+	}
+	return at.Format("2006-01-02")
 }

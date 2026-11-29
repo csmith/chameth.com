@@ -3,6 +3,7 @@ package char
 type Data struct {
 	Name              string          `json:"name"`
 	Realm             string          `json:"realm"`
+	Ruleset           string          `json:"ruleset"`
 	Level             int             `json:"level"`
 	Spec              string          `json:"spec"`
 	Class             string          `json:"class"`
@@ -15,6 +16,12 @@ type Data struct {
 	NameLower         string          `json:"name_lower"`
 	Professions       []Profession    `json:"professions"`
 	MythicPlus        *MythicPlusData `json:"mythic_plus"`
+	Links             []Link          `json:"-"`
+}
+
+type Link struct {
+	Label string
+	URL   string
 }
 
 type Profession struct {

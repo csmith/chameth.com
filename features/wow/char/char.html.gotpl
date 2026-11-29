@@ -4,11 +4,13 @@
 <img src="{{.ImagePath}}" alt="{{.Name}}" loading="lazy">
 <p class="detail">Level {{.Level}}</p>
 <p class="detail">{{.Gender}} {{.Race}}</p>
-<p class="detail"><span class="{{.CSSClass}}">{{.Spec}} {{.Class}}</span></p>
-<p class="detail">{{.EquippedItemLevel}} average item level</p>
+<p class="detail"><span class="{{.CSSClass}}">{{with .Spec}}{{.}} {{end}}{{.Class}}</span></p>
+{{- with .EquippedItemLevel }}
+<p class="detail">{{.}} average item level</p>
+{{- end }}
 </div>
 <div class="info">
-<h3 class="plain-header">{{.Name}}<span class="realm">-{{.Realm}}</span></h3>
+<h3 class="plain-header">{{.Name}}{{with .Realm}}<span class="realm">-{{.}}</span>{{end}}{{with .Ruleset}}<span class="realm">{{.}}</span>{{end}}</h3>
 {{- if .Professions }}
 <h4 class="plain-header">Professions</h4>
 <table class="plain-table professions">
@@ -39,8 +41,9 @@
 </table>
 {{ end -}}
 <div class="links">
-<a href="https://worldofwarcraft.blizzard.com/en-gb/character/eu/{{.RealmLower}}/{{.NameLower}}">View on blizzard.com</a>
-<a href="https://raider.io/characters/eu/{{.RealmLower}}/{{.Name}}">View on raider.io</a>
+{{- range .Links }}
+<a href="{{.URL}}">{{.Label}}</a>
+{{- end }}
 </div>
 </div>
 </div>

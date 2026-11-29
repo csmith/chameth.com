@@ -11,6 +11,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 	"net/http"
+	pathpkg "path"
 	"time"
 
 	"chameth.com/chameth.com/db"
@@ -20,7 +21,13 @@ import (
 
 // Historical portraits use content-addressed paths so they cannot replace
 // the live portrait, which retains its existing stable URL.
-func ensurePortrait(ctx context.Context, client *http.Client, c *wow.Character, at time.Time) (string, error) {
+func ensurePortrait(
+	ctx context.Context,
+	client *http.Client,
+	c *wow.Character,
+	at time.Time,
+	livePath, caption string,
+) (string, error) {
 	if c.Portrait == nil || c.Portrait.Path == "" {
 		return "", errors.New("character has no portrait")
 	}
@@ -29,9 +36,9 @@ func ensurePortrait(ctx context.Context, client *http.Client, c *wow.Character, 
 		if c.Portrait.Sha256 == "" {
 			return "", errors.New("portrait is missing its content hash")
 		}
-		return ensureHistoricalPortrait(ctx, client, c)
+		return ensureHistoricalPortrait(ctx, client, c, caption)
 	}
-	return ensureLivePortrait(ctx, client, c)
+	return ensureLivePortrait(ctx, client, c, livePath, caption)
 }
 
 func livePortraitPath(name string) string {
@@ -42,9 +49,17 @@ func historicalPortraitPath(sha256 string) string {
 	return fmt.Sprintf("/wow/characters/%s.png", sha256)
 }
 
-func ensureLivePortrait(ctx context.Context, client *http.Client, c *wow.Character) (string, error) {
-	path := livePortraitPath(c.Profile.Name)
-	filename := c.Profile.Name + ".png"
+func foreverPortraitPath(key string) string {
+	return fmt.Sprintf("/wow/forever/%s.png", key)
+}
+
+func ensureLivePortrait(
+	ctx context.Context,
+	client *http.Client,
+	c *wow.Character,
+	path, caption string,
+) (string, error) {
+	filename := pathpkg.Base(path)
 
 	data, contentType, err := wow.FetchImage(ctx, client, c.Portrait.Path)
 	if err != nil {
@@ -53,15 +68,7 @@ func ensureLivePortrait(ctx context.Context, client *http.Client, c *wow.Charact
 
 	mediaID, err := mediaIDAtPath(ctx, path)
 	if errors.Is(err, sql.ErrNoRows) {
-		if err := storePortrait(ctx,
-			c.BlizzardID,
-			path,
-			filename,
-			c.Profile.Name,
-			"render",
-			contentType,
-			data,
-		); err != nil {
+		if err := storePortrait(ctx, c.BlizzardID, path, filename, caption, "render", contentType, data); err != nil {
 			return "", err
 		}
 		return path, nil
@@ -77,7 +84,12 @@ func ensureLivePortrait(ctx context.Context, client *http.Client, c *wow.Charact
 	return path, nil
 }
 
-func ensureHistoricalPortrait(ctx context.Context, client *http.Client, c *wow.Character) (string, error) {
+func ensureHistoricalPortrait(
+	ctx context.Context,
+	client *http.Client,
+	c *wow.Character,
+	caption string,
+) (string, error) {
 	path := historicalPortraitPath(c.Portrait.Sha256)
 
 	_, err := mediaIDAtPath(ctx, path)
@@ -98,7 +110,7 @@ func ensureHistoricalPortrait(ctx context.Context, client *http.Client, c *wow.C
 		c.BlizzardID,
 		path,
 		c.Portrait.Sha256+".png",
-		c.Profile.Name,
+		caption,
 		"snapshot",
 		contentType,
 		data,
