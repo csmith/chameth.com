@@ -1,0 +1,12 @@
+{{/* gotype: chameth.com/chameth.com/features/workouts/weekly.Data*/}}
+<figure class="running-weeks raised-box" data-title="Running distance per week">
+    <ol aria-label="Running distance per week, starting Monday">
+        {{- range .Weeks }}
+        <li{{ if not .Height }} class="empty"{{ end }}>
+            <time datetime="{{ .Date }}">{{ .Label }}</time>
+            <span class="distance">{{ .Distance }}</span>
+            <svg viewBox="0 0 1 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="{{ .Y }}" width="1" height="{{ .Height }}"></rect></svg>
+        </li>
+        {{- end }}
+    </ol>
+</figure>

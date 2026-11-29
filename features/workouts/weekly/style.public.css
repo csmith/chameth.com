@@ -1,0 +1,48 @@
+.running-weeks {
+    margin: var(--smedium-space) 0;
+    padding: var(--smedium-space);
+    padding-top: var(--raised-box-title-padding);
+
+    ol {
+        display: flex;
+        gap: var(--small-space);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+        font-size: var(--font-size-small);
+
+        .distance {
+            order: 1;
+            white-space: nowrap;
+        }
+
+        svg {
+            order: 2;
+            width: 100%;
+            height: 6em;
+            border-bottom: 1px solid var(--text-alt-colour);
+
+            rect {
+                fill: var(--accent-colour);
+            }
+        }
+
+        time {
+            order: 3;
+            color: var(--text-alt-colour);
+            white-space: nowrap;
+        }
+
+        &.empty .distance {
+            color: var(--text-alt-colour);
+        }
+    }
+}

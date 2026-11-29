@@ -78,6 +78,7 @@ import (
 	featuresWorkoutsParkruns "chameth.com/chameth.com/features/workouts/parkruns"
 	featuresWorkoutsPbs "chameth.com/chameth.com/features/workouts/pbs"
 	featuresWorkoutsSummary "chameth.com/chameth.com/features/workouts/summary"
+	featuresWorkoutsWeekly "chameth.com/chameth.com/features/workouts/weekly"
 	featuresWowAchievements "chameth.com/chameth.com/features/wow/achievements"
 	featuresWowChar "chameth.com/chameth.com/features/wow/char"
 )
@@ -131,6 +132,7 @@ func (s *site) registerShortcodes() {
 	featuresWorkoutsParkruns.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresWorkoutsPbs.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresWorkoutsSummary.RegisterShortcodes(s.Shortcodes, s.Tailscale)
+	featuresWorkoutsWeekly.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresWowAchievements.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresWowChar.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 }
