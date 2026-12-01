@@ -1,31 +1,47 @@
+/* Registered so each random() resolves once per page, not once per use. */
+@property --snow-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Horizontal distance between the two layers, kept away from multiples of the 600px tile so they never line up. */
+@property --snow-gap {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 300px;
+}
+
 body {
+  --snow-x: random(0px, 600px);
+  --snow-gap: random(150px, 450px);
   background:
     url(/moods/snowflakes.png),
     url(/moods/snowflakes.png),
     var(--background-texture) var(--background-colour);
   animation: snow 30s linear infinite;
+  animation-delay: random(-30s, 0s);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
-    /* Keep the layers offset as at the start of the animation so the flakes don't stack. */
-    background-position: 0 0, 50px 200px, 0 0;
+    background-position: var(--snow-x) 0, calc(var(--snow-x) + var(--snow-gap)) 200px, 0 0;
   }
 }
 
 /* The third position in each list belongs to the page texture, which stays put. */
 @keyframes snow {
   0% {
-    background-position-x: 0, 50px, 0;
+    background-position-x: var(--snow-x), calc(var(--snow-x) + var(--snow-gap)), 0;
     background-position-y: 0, 200px, 0;
   }
   25% {
-    background-position-x: -10px, 80px, 0;
+    background-position-x: calc(var(--snow-x) - 10px), calc(var(--snow-x) + var(--snow-gap) + 30px), 0;
   }
   75% {
-    background-position-x: 10px, 20px, 0;
+    background-position-x: calc(var(--snow-x) + 10px), calc(var(--snow-x) + var(--snow-gap) - 30px), 0;
   }
   100% {
-    background-position-x: 0, 50px, 0;
+    background-position-x: var(--snow-x), calc(var(--snow-x) + var(--snow-gap)), 0;
     background-position-y: 600px, 1400px, 0;
   }
 }
