@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
-	"math/rand"
 	"strconv"
 
 	"chameth.com/chameth.com/features/shortcodes"
@@ -15,13 +14,7 @@ import (
 //go:embed *.gotpl
 var templates embed.FS
 
-var tmpl = template.Must(
-	template.New("rating.html.gotpl").Funcs(
-		template.FuncMap{
-			"mod": func(a, b int) int { return a % b },
-		},
-	).ParseFS(templates, "rating.html.gotpl"),
-)
+var tmpl = template.Must(template.ParseFS(templates, "rating.html.gotpl"))
 
 func RenderFromText(args []string, _ *shortcodes.Context) (string, error) {
 	if len(args) < 1 {
@@ -37,14 +30,9 @@ func RenderFromText(args []string, _ *shortcodes.Context) (string, error) {
 }
 
 func Render(rating int) (string, error) {
-	rotations := make([]int, rating/2)
-	for i := range rotations {
-		rotations[i] = rand.Intn(15)
-	}
-
 	return renderTemplate(
 		Data{
-			FilledStars: rotations,
+			FilledStars: rating / 2,
 			HalfStar:    rating%2 == 1,
 			EmptyStars:  5 - ((rating + 1) / 2),
 		},

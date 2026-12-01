@@ -1,12 +1,12 @@
 {{/* gotype: chameth.com/chameth.com/features/shortcodes/rating.Data*/ -}}
 <span class="star-rating">
 {{- range .FilledStars -}}
-  <img src="{{if ge . 5}}/star-flat.png{{else}}/star.png{{end}}" width="28" height="28" alt="Full star" class="rot-{{mod . 3}}" />
+  <img src="/stars.png" width="28" height="28" alt="Full star" class="full" />
 {{- end -}}
 {{- if .HalfStar -}}
-  <img src="/star-half.png" width="28" height="28" alt="Half star" />
+  <img src="/stars.png" width="28" height="28" alt="Half star" class="half" />
 {{- end -}}
 {{- range .EmptyStars -}}
-  <img src="/star-empty.png" width="28" height="28" alt="Empty star" />
+  <img src="/stars.png" width="28" height="28" alt="Empty star" class="empty" />
 {{- end -}}
 </span>{{/* no trailing whitespace */ -}}

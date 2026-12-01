@@ -7,7 +7,7 @@ import (
 	"chameth.com/chameth.com/features/shortcodes"
 )
 
-//go:embed star-empty.png star-flat.png star-half.png star.png
+//go:embed stars.png
 var starImages embed.FS
 
 func RegisterShortcodes(mgr *shortcodes.Manager) {
