@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"chameth.com/chameth.com/content/markdown"
-	"chameth.com/chameth.com/external/atproto"
 	"chameth.com/chameth.com/features/media"
 	"chameth.com/chameth.com/features/posts"
 	"chameth.com/chameth.com/templates"
+	"chameth.com/x/atproto"
 	xtemporal "chameth.com/x/temporal"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/activity"
@@ -47,8 +47,7 @@ const (
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		xtemporal.KeepWorkerRunning(
-			ctx,
+		xtemporal.KeepWorkerRunning(ctx,
 			func() xtemporal.Worker {
 				w := worker.New(tc, taskQueue, worker.Options{})
 				w.RegisterWorkflowWithOptions(syndicatePostWorkflow, workflow.RegisterOptions{Name: workflowName})
@@ -81,14 +80,10 @@ func SyndicateAllPosts(ctx context.Context, tc client.Client) error {
 	var errs []error
 	for _, post := range unsyndicated {
 		args := syndicatePostArgs{
-			Path: post.Path,
-			// Record keys are per collection, so the document and the Bluesky
-			// post can share one. The post's ID as the clock ID keeps posts
-			// with the same date apart.
-			RecordKey: atproto.TID(post.Date, uint(post.ID)),
+			Path:      post.Path,
+			RecordKey: recordKey(post.Date, post.ID),
 		}
-		_, err := tc.ExecuteWorkflow(
-			ctx,
+		_, err := tc.ExecuteWorkflow(ctx,
 			client.StartWorkflowOptions{
 				ID:                       "syndicate-post:" + args.Path + ":" + args.RecordKey,
 				TaskQueue:                taskQueue,
@@ -104,14 +99,19 @@ func SyndicateAllPosts(ctx context.Context, tc client.Client) error {
 	return errors.Join(errs...)
 }
 
+// recordKey gives the key shared by a post's document and Bluesky post.
+func recordKey(date time.Time, id int) string {
+	// The post's ID as the clock ID keeps posts with the same date apart.
+	return atproto.TID(date, uint(id))
+}
+
 type syndicatePostArgs struct {
 	Path      string
 	RecordKey string
 }
 
 func syndicatePostWorkflow(ctx workflow.Context, args syndicatePostArgs) error {
-	ctx = workflow.WithActivityOptions(
-		ctx,
+	ctx = workflow.WithActivityOptions(ctx,
 		workflow.ActivityOptions{
 			StartToCloseTimeout: 2 * time.Minute,
 			RetryPolicy: &sdktemporal.RetryPolicy{
@@ -131,8 +131,7 @@ func syndicatePostWorkflow(ctx workflow.Context, args syndicatePostArgs) error {
 		return err
 	}
 	if document.Created {
-		err := workflow.ExecuteActivity(
-			ctx,
+		err := workflow.ExecuteActivity(ctx,
 			storeActivityName,
 			newSyndication{
 				Path:        path,
@@ -152,8 +151,7 @@ func syndicatePostWorkflow(ctx workflow.Context, args syndicatePostArgs) error {
 	if err != nil || blueskyURL == "" {
 		return err
 	}
-	return workflow.ExecuteActivity(
-		ctx,
+	return workflow.ExecuteActivity(ctx,
 		storeActivityName,
 		newSyndication{
 			Path:        path,
@@ -165,7 +163,7 @@ func syndicatePostWorkflow(ctx workflow.Context, args syndicatePostArgs) error {
 }
 
 type documentResult struct {
-	Ref     atproto.StrongRef
+	Ref     atproto.Ref
 	Created bool
 }
 
@@ -174,7 +172,7 @@ type documentResult struct {
 func documentActivity(ctx context.Context, path, recordKey string) (documentResult, error) {
 	client, err := newClient(ctx)
 	if err != nil {
-		return documentResult{}, err
+		return documentResult{}, pdsError(err, "failed to log in to PDS")
 	}
 
 	existing, err := getSyndicationsByPathAndRel(ctx, path, documentRel)
@@ -183,8 +181,11 @@ func documentActivity(ctx context.Context, path, recordKey string) (documentResu
 	}
 	if len(existing) > 0 {
 		uri := existing[0].ExternalURL
-		ref, err := client.GetRecord(ctx, atproto.StandardSiteDocumentCollection, uri[strings.LastIndex(uri, "/")+1:])
-		return documentResult{Ref: ref}, err
+		ref, err := client.GetRecord(ctx, standardSiteDocumentCollection, uri[strings.LastIndex(uri, "/")+1:], nil)
+		if errors.Is(err, atproto.ErrRecordNotFound) {
+			return documentResult{}, pdsError(err, "recorded standard.site document "+uri+" no longer exists")
+		}
+		return documentResult{Ref: ref}, pdsError(err, "failed to get standard.site document")
 	}
 
 	post, description, blob, err := postDetails(ctx, client, path)
@@ -192,11 +193,10 @@ func documentActivity(ctx context.Context, path, recordKey string) (documentResu
 		return documentResult{}, err
 	}
 
-	ref, _, err := client.PutRecord(
-		ctx,
-		atproto.StandardSiteDocumentCollection,
+	ref, err := client.PutRecord(ctx,
+		standardSiteDocumentCollection,
 		recordKey,
-		atproto.NewStandardSiteDocument(
+		newStandardSiteDocument(
 			standardSitePublicationUri,
 			post.Path,
 			post.Title,
@@ -207,7 +207,7 @@ func documentActivity(ctx context.Context, path, recordKey string) (documentResu
 		),
 	)
 	if err != nil {
-		return documentResult{}, fmt.Errorf("failed to put standard.site.document: %w", err)
+		return documentResult{}, pdsError(err, "failed to put standard.site.document")
 	}
 
 	slog.Info("Automatically created standard.site.document", "path", post.Path, "uri", ref.URI)
@@ -217,7 +217,7 @@ func documentActivity(ctx context.Context, path, recordKey string) (documentResu
 // blueskyActivity puts a Bluesky post for the post with the given key, and
 // returns its public URL. It returns an empty URL if the post already has one
 // recorded.
-func blueskyActivity(ctx context.Context, path, recordKey string, docRef atproto.StrongRef) (string, error) {
+func blueskyActivity(ctx context.Context, path, recordKey string, docRef atproto.Ref) (string, error) {
 	existing, err := getSyndicationsByPathAndName(ctx, path, "Bluesky")
 	if err != nil {
 		return "", err
@@ -228,12 +228,12 @@ func blueskyActivity(ctx context.Context, path, recordKey string, docRef atproto
 
 	client, err := newClient(ctx)
 	if err != nil {
-		return "", err
+		return "", pdsError(err, "failed to log in to PDS")
 	}
 
-	publicationRef, err := client.GetRecord(ctx, atproto.StandardSitePublicationCollection, standardSitePublicationRkey)
+	publicationRef, err := client.GetRecord(ctx, standardSitePublicationCollection, standardSitePublicationRkey, nil)
 	if err != nil {
-		return "", fmt.Errorf("failed to get standard.site publication ref: %w", err)
+		return "", pdsError(err, "failed to get standard.site publication ref")
 	}
 
 	post, description, blob, err := postDetails(ctx, client, path)
@@ -241,22 +241,27 @@ func blueskyActivity(ctx context.Context, path, recordKey string, docRef atproto
 		return "", err
 	}
 
-	embed := atproto.NewBlueskyExternalEmbed(
-		templates.SiteURL()+post.Path,
-		post.Title,
-		description,
-		blob,
-		[]atproto.StrongRef{publicationRef, docRef},
-	)
-	_, publicURL, err := client.PutRecord(
-		ctx,
-		atproto.BlueskyPostCollection,
+	_, err = client.PutRecord(ctx,
+		blueskyPostCollection,
 		recordKey,
-		atproto.NewBlueskyPost("", []string{"en"}, post.Date, &embed),
+		newBlueskyPost(
+			"",
+			[]string{"en"},
+			post.Date,
+			newBlueskyExternalEmbed(
+				templates.SiteURL()+post.Path,
+				post.Title,
+				description,
+				blob,
+				[]atproto.Ref{publicationRef, docRef},
+			),
+		),
 	)
 	if err != nil {
-		return "", fmt.Errorf("failed to put Bluesky post: %w", err)
+		return "", pdsError(err, "failed to put Bluesky post")
 	}
+
+	publicURL := blueskyPostURL(*handle, recordKey)
 
 	slog.Info("Automatically created Bluesky syndication", "path", post.Path, "url", publicURL)
 	return publicURL, nil
@@ -292,9 +297,11 @@ func postDetails(ctx context.Context, client *atproto.Client, path string) (*pos
 
 	var blob *atproto.Blob
 	if openGraph != nil {
-		blob, err = client.UploadBlob(ctx, openGraph.ContentType, openGraph.Data)
+		uploaded, err := client.UploadBlob(ctx, openGraph.ContentType, openGraph.Data)
 		if err != nil {
 			slog.Warn("Failed to upload blob to PDS", "error", err)
+		} else {
+			blob = &uploaded
 		}
 	}
 	return post, description, blob, nil
@@ -305,5 +312,19 @@ func newClient(ctx context.Context) (*atproto.Client, error) {
 		return nil, errors.New("atproto PDS server not configured")
 	}
 
-	return atproto.NewClient(ctx, *pdsUrl, *handle, *password)
+	return atproto.Login(ctx, *pdsUrl, *handle, *password)
+}
+
+// pdsError wraps an error from the PDS, marking it non-retryable if the PDS
+// won't give a different answer next time.
+func pdsError(err error, message string) error {
+	if err == nil {
+		return nil
+	}
+	wrapped := fmt.Errorf("%s: %w", message, err)
+	var pdsErr *atproto.Error
+	if errors.As(err, &pdsErr) && !atproto.Retryable(err) {
+		return sdktemporal.NewNonRetryableApplicationError(wrapped.Error(), "PDSError", wrapped)
+	}
+	return wrapped
 }

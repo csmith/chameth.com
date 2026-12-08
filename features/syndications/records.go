@@ -1,0 +1,99 @@
+package syndications
+
+import (
+	"fmt"
+	"time"
+
+	"chameth.com/x/atproto"
+)
+
+const (
+	blueskyPostCollection             = "app.bsky.feed.post"
+	standardSitePublicationCollection = "site.standard.publication"
+	standardSiteDocumentCollection    = "site.standard.document"
+)
+
+func blueskyPostURL(handle, recordKey string) string {
+	return fmt.Sprintf("https://bsky.app/profile/%s/post/%s", handle, recordKey)
+}
+
+type blueskyPost struct {
+	Type      string                `json:"$type"`
+	Text      string                `json:"text"`
+	Languages []string              `json:"langs"`
+	CreatedAt time.Time             `json:"createdAt"`
+	Embed     *blueskyExternalEmbed `json:"embed,omitempty"`
+}
+
+func newBlueskyPost(text string, languages []string, createdAt time.Time, embed *blueskyExternalEmbed) *blueskyPost {
+	return &blueskyPost{
+		Type:      blueskyPostCollection,
+		Text:      text,
+		Languages: languages,
+		CreatedAt: createdAt,
+		Embed:     embed,
+	}
+}
+
+type blueskyExternalEmbed struct {
+	Type     string `json:"$type"`
+	External struct {
+		URI         string        `json:"uri"`
+		Title       string        `json:"title"`
+		Description string        `json:"description"`
+		Thumb       *atproto.Blob `json:"thumb,omitempty"`
+	} `json:"external"`
+	AssociatedRefs []atproto.Ref `json:"associatedRefs,omitempty"`
+}
+
+func newBlueskyExternalEmbed(
+	uri, title, description string,
+	thumb *atproto.Blob,
+	associatedRefs []atproto.Ref,
+) *blueskyExternalEmbed {
+	embed := &blueskyExternalEmbed{
+		Type:           "app.bsky.embed.external",
+		AssociatedRefs: associatedRefs,
+	}
+	embed.External.URI = uri
+	embed.External.Title = title
+	embed.External.Description = description
+	embed.External.Thumb = thumb
+	return embed
+}
+
+type standardSiteContributor struct {
+	DID  string `json:"did"`
+	Role string `json:"role"`
+}
+
+type standardSiteDocument struct {
+	Type         string                    `json:"$type"`
+	Site         string                    `json:"site"`
+	Path         string                    `json:"path"`
+	Title        string                    `json:"title"`
+	Description  string                    `json:"description"`
+	CoverImage   *atproto.Blob             `json:"coverImage,omitempty"`
+	PublishedAt  time.Time                 `json:"publishedAt"`
+	Contributors []standardSiteContributor `json:"contributors"`
+}
+
+func newStandardSiteDocument(
+	site, path, title, description string,
+	coverImage *atproto.Blob,
+	publishedAt time.Time,
+	authorDid string,
+) *standardSiteDocument {
+	return &standardSiteDocument{
+		Type:        standardSiteDocumentCollection,
+		Site:        site,
+		Path:        path,
+		Title:       title,
+		Description: description,
+		CoverImage:  coverImage,
+		PublishedAt: publishedAt,
+		Contributors: []standardSiteContributor{
+			{DID: authorDid, Role: "author"},
+		},
+	}
+}
