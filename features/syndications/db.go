@@ -9,8 +9,7 @@ import (
 )
 
 func GetSyndicationByID(ctx context.Context, id int) (*Syndication, error) {
-	syndication, err := db.Get[Syndication](
-		ctx,
+	syndication, err := db.Get[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications WHERE id = $1
@@ -24,8 +23,7 @@ func GetSyndicationByID(ctx context.Context, id int) (*Syndication, error) {
 }
 
 func GetAllSyndications(ctx context.Context) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications WHERE published = true ORDER BY id
@@ -34,8 +32,7 @@ func GetAllSyndications(ctx context.Context) ([]Syndication, error) {
 }
 
 func GetUnpublishedSyndications(ctx context.Context) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications WHERE published = false ORDER BY id
@@ -44,8 +41,7 @@ func GetUnpublishedSyndications(ctx context.Context) ([]Syndication, error) {
 }
 
 func GetAllSyndicationsWithUnpublished(ctx context.Context) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications ORDER BY id
@@ -54,8 +50,7 @@ func GetAllSyndicationsWithUnpublished(ctx context.Context) ([]Syndication, erro
 }
 
 func GetSyndicationsByPath(ctx context.Context, path, disposition string) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications
@@ -67,8 +62,7 @@ func GetSyndicationsByPath(ctx context.Context, path, disposition string) ([]Syn
 }
 
 func GetLinksByPath(ctx context.Context, path string) ([]templates.Link, error) {
-	return db.Select[templates.Link](
-		ctx,
+	return db.Select[templates.Link](ctx,
 		`
 		SELECT COALESCE(rel, 'alternate syndication') AS rel, external_url AS href
 		FROM syndications
@@ -86,8 +80,7 @@ func CreateSyndication(
 	rel *string,
 ) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO syndications (path, external_url, name, published, disposition, rel)
 		VALUES ($1, $2, $3, $4, $5, $6)
@@ -114,8 +107,7 @@ func UpdateSyndication(
 	disposition string,
 	rel *string,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE syndications
 		SET path = $1, external_url = $2, name = $3, published = $4, disposition = $5, rel = $6
@@ -144,8 +136,7 @@ func DeleteSyndication(ctx context.Context, id int) error {
 }
 
 func createSyndicationIfMissing(ctx context.Context, path, externalURL, name, disposition string, rel *string) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		INSERT INTO syndications (path, external_url, name, published, disposition, rel)
 		SELECT $1::varchar, $2::varchar, $3, true, $4, $5
@@ -164,8 +155,7 @@ func createSyndicationIfMissing(ctx context.Context, path, externalURL, name, di
 }
 
 func getSyndicationsByPathAndRel(ctx context.Context, path, rel string) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications WHERE path = $1 AND rel = $2 ORDER BY id
@@ -176,8 +166,7 @@ func getSyndicationsByPathAndRel(ctx context.Context, path, rel string) ([]Syndi
 }
 
 func getSyndicationsByPathAndName(ctx context.Context, path, name string) ([]Syndication, error) {
-	return db.Select[Syndication](
-		ctx,
+	return db.Select[Syndication](ctx,
 		`
 		SELECT id, path, external_url, name, published, disposition, rel
 		FROM syndications WHERE path = $1 AND name = $2 ORDER BY id
@@ -188,8 +177,7 @@ func getSyndicationsByPathAndName(ctx context.Context, path, name string) ([]Syn
 }
 
 func getUnsyndicatedAtProtoPosts(ctx context.Context) ([]unsyndicatedPost, error) {
-	return db.Select[unsyndicatedPost](
-		ctx,
+	return db.Select[unsyndicatedPost](ctx,
 		`
 		SELECT id, path, date
 		FROM posts

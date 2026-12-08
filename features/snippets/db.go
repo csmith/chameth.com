@@ -8,8 +8,7 @@ import (
 )
 
 func GetSnippetByPath(ctx context.Context, path string) (*Snippet, error) {
-	snippet, err := db.Get[Snippet](
-		ctx,
+	snippet, err := db.Get[Snippet](ctx,
 		`
 		SELECT id, path, title, topic, content, published
 		FROM snippets
@@ -25,8 +24,7 @@ func GetSnippetByPath(ctx context.Context, path string) (*Snippet, error) {
 }
 
 func GetSnippetByID(ctx context.Context, id int) (*Snippet, error) {
-	snippet, err := db.Get[Snippet](
-		ctx,
+	snippet, err := db.Get[Snippet](ctx,
 		`
 		SELECT id, path, title, topic, content, published
 		FROM snippets
@@ -41,8 +39,7 @@ func GetSnippetByID(ctx context.Context, id int) (*Snippet, error) {
 }
 
 func GetAllSnippets(ctx context.Context) ([]SnippetMetadata, error) {
-	return db.Select[SnippetMetadata](
-		ctx,
+	return db.Select[SnippetMetadata](ctx,
 		`
 		SELECT id, path, title, topic, published
 		FROM snippets
@@ -53,8 +50,7 @@ func GetAllSnippets(ctx context.Context) ([]SnippetMetadata, error) {
 }
 
 func GetDraftSnippets(ctx context.Context) ([]SnippetMetadata, error) {
-	return db.Select[SnippetMetadata](
-		ctx,
+	return db.Select[SnippetMetadata](ctx,
 		`
 		SELECT id, path, title, topic, published
 		FROM snippets
@@ -66,8 +62,7 @@ func GetDraftSnippets(ctx context.Context) ([]SnippetMetadata, error) {
 
 func CreateSnippet(ctx context.Context, path, title string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO snippets (path, title, topic, content, published)
 		VALUES ($1, $2, '', '', false)
@@ -83,8 +78,7 @@ func CreateSnippet(ctx context.Context, path, title string) (int, error) {
 }
 
 func UpdateSnippet(ctx context.Context, id int, path, title, topic, content string, published bool) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE snippets
 		SET path = $1, title = $2, topic = $3, content = $4, published = $5
@@ -108,8 +102,7 @@ func GetAllTopics(ctx context.Context) ([]string, error) {
 }
 
 func GetRecentSnippetsWithContent(ctx context.Context, limit int) ([]Snippet, error) {
-	return db.Select[Snippet](
-		ctx,
+	return db.Select[Snippet](ctx,
 		`
 		SELECT id, path, title, topic, content, published
 		FROM snippets

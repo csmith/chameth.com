@@ -16,8 +16,7 @@ func recordContactMetric(ctx context.Context, sub ContactSubmission) error {
 		return fmt.Errorf("marshal contact checks: %w", err)
 	}
 
-	_, err = db.NamedExec(
-		ctx,
+	_, err = db.NamedExec(ctx,
 		`
 		INSERT INTO contact_metrics (
 			workflow_id, method, user_agent, remote_addr, checks, page, sender_name, sender_email, message, llm_reason
@@ -56,8 +55,7 @@ func insertRequestLog(ctx context.Context, log requestLog) {
 	if log.ip.IsValid() {
 		addr = log.ip.String()
 	}
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		INSERT INTO request_logs (
 			recorded_at, request_id, url, user_agent, ip_hash, asn, as_org, duration_us, response_bytes, status

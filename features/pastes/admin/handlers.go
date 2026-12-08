@@ -50,8 +50,7 @@ func toEditData(_ context.Context, paste *pastes.Paste) (templates.EditPasteData
 }
 
 func applyUpdate(ctx context.Context, id int, form url.Values) error {
-	return pastes.UpdatePaste(
-		ctx,
+	return pastes.UpdatePaste(ctx,
 		id,
 		form.Get("path"),
 		form.Get("title"),

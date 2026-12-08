@@ -29,8 +29,7 @@ func GetQuoteByID(ctx context.Context, id int) (*Quote, error) {
 
 func CreateQuote(ctx context.Context, text, author string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO quotes (text, author)
 		VALUES ($1, $2)
@@ -46,8 +45,7 @@ func CreateQuote(ctx context.Context, text, author string) (int, error) {
 }
 
 func UpdateQuote(ctx context.Context, id int, text, author string) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE quotes
 		SET text = $1, author = $2

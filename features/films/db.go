@@ -17,8 +17,7 @@ const posterJoin = `
 `
 
 func getFilmByPath(ctx context.Context, path string) (Film, error) {
-	return db.Get[Film](
-		ctx,
+	return db.Get[Film](ctx,
 		`SELECT `+filmColumns+` FROM films f `+posterJoin+` WHERE f.path = $1 OR f.path = $2`,
 		path,
 		path+"/",
@@ -26,8 +25,7 @@ func getFilmByPath(ctx context.Context, path string) (Film, error) {
 }
 
 func searchFilms(ctx context.Context, query string) ([]Film, error) {
-	return db.Select[Film](
-		ctx,
+	return db.Select[Film](ctx,
 		`SELECT `+filmColumns+` FROM films f `+posterJoin+`
 		WHERE f.watch_count > 0 AND f.title ILIKE $1
 		ORDER BY f.title, f.year`,
@@ -37,8 +35,7 @@ func searchFilms(ctx context.Context, query string) ([]Film, error) {
 
 // SitemapFilms returns every film that has a published review.
 func SitemapFilms(ctx context.Context) ([]Film, error) {
-	return db.Select[Film](
-		ctx,
+	return db.Select[Film](ctx,
 		`SELECT `+filmColumns+` FROM films f `+posterJoin+`
 		WHERE f.last_watched IS NOT NULL
 		ORDER BY f.last_watched DESC, f.title`,
@@ -52,8 +49,7 @@ func SitemapLists(ctx context.Context) ([]FilmList, error) {
 }
 
 func getFilmListByPath(ctx context.Context, path string) (FilmList, error) {
-	return db.Get[FilmList](
-		ctx,
+	return db.Get[FilmList](ctx,
 		`SELECT `+listColumns+` FROM film_lists l WHERE l.path = $1 OR l.path = $2`,
 		path,
 		path+"/",
@@ -74,8 +70,7 @@ func getFilmListEntries(ctx context.Context, listID, limit int) ([]FilmListEntry
 	if limit > 0 {
 		limitArg = &limit
 	}
-	return db.Select[FilmListEntry](
-		ctx,
+	return db.Select[FilmListEntry](ctx,
 		`
 		SELECT e.position,
 			f.id AS "film.id", f.title AS "film.title", f.year AS "film.year", f.path AS "film.path",
@@ -94,8 +89,7 @@ func getFilmListEntries(ctx context.Context, listID, limit int) ([]FilmListEntry
 }
 
 func getFilmListMemberships(ctx context.Context, filmID int) ([]FilmListMembership, error) {
-	return db.Select[FilmListMembership](
-		ctx,
+	return db.Select[FilmListMembership](ctx,
 		`
 		SELECT `+listColumns+`, e.position,
 			(SELECT COUNT(*) FROM film_list_entries t WHERE t.film_list_id = l.id) AS total
@@ -113,8 +107,7 @@ func getFilmSyncStates(ctx context.Context) ([]filmSyncState, error) {
 }
 
 func getListEntryRows(ctx context.Context) ([]listEntryRow, error) {
-	return db.Select[listEntryRow](
-		ctx,
+	return db.Select[listEntryRow](ctx,
 		`SELECT film_list_id, film_id, position FROM film_list_entries ORDER BY film_list_id, position`,
 	)
 }
@@ -150,8 +143,7 @@ func replaceIndex(ctx context.Context, idx *index, entries []listEntryRow) (err 
 	}
 
 	for _, f := range idx.Films {
-		_, err = tx.ExecContext(
-			ctx,
+		_, err = tx.ExecContext(ctx,
 			`
 			INSERT INTO films (id, title, year, path, watch_count, average_rating, last_watched)
 			VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -180,8 +172,7 @@ func replaceIndex(ctx context.Context, idx *index, entries []listEntryRow) (err 
 	}
 
 	for _, l := range idx.Lists {
-		_, err = tx.ExecContext(
-			ctx,
+		_, err = tx.ExecContext(ctx,
 			`
 			INSERT INTO film_lists (id, title, description, path, letterboxd_url, ranking)
 			VALUES ($1, $2, $3, $4, $5, $6)
@@ -212,8 +203,7 @@ func replaceIndex(ctx context.Context, idx *index, entries []listEntryRow) (err 
 			return fmt.Errorf("failed to clear film list entries: %w", err)
 		}
 		for _, e := range entries {
-			_, err = tx.ExecContext(
-				ctx,
+			_, err = tx.ExecContext(ctx,
 				`INSERT INTO film_list_entries (film_list_id, film_id, position) VALUES ($1, $2, $3)`,
 				e.ListID,
 				e.FilmID,
@@ -237,8 +227,7 @@ func setPosterUpdatedAt(ctx context.Context, filmID int, updatedAt time.Time) er
 }
 
 func getPosterRelations(ctx context.Context, filmID int) ([]filmMedia, error) {
-	return db.Select[filmMedia](
-		ctx,
+	return db.Select[filmMedia](ctx,
 		`
 		SELECT path, media_id, entity_id
 		FROM media_relations
@@ -249,8 +238,7 @@ func getPosterRelations(ctx context.Context, filmID int) ([]filmMedia, error) {
 }
 
 func getOpenGraphRelations(ctx context.Context) ([]filmMedia, error) {
-	return db.Select[filmMedia](
-		ctx,
+	return db.Select[filmMedia](ctx,
 		`
 		SELECT path, media_id, entity_id
 		FROM media_relations
@@ -260,8 +248,7 @@ func getOpenGraphRelations(ctx context.Context) ([]filmMedia, error) {
 }
 
 func getOrphanedFilmMedia(ctx context.Context) ([]filmMedia, error) {
-	return db.Select[filmMedia](
-		ctx,
+	return db.Select[filmMedia](ctx,
 		`
 		SELECT path, media_id, entity_id
 		FROM media_relations

@@ -61,8 +61,7 @@ func applyUpdate(ctx context.Context, id int, form url.Values) error {
 		topic = form.Get("topic")
 	}
 
-	if err := snippets.UpdateSnippet(
-		ctx,
+	if err := snippets.UpdateSnippet(ctx,
 		id,
 		form.Get("path"),
 		form.Get("title"),

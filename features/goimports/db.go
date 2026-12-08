@@ -8,8 +8,7 @@ import (
 )
 
 func GetGoImportByPrefix(ctx context.Context, path string) (*GoImport, error) {
-	goimport, err := db.Get[GoImport](
-		ctx,
+	goimport, err := db.Get[GoImport](ctx,
 		`
 		SELECT id, path, vcs, repo_url, published
 		FROM goimports
@@ -34,8 +33,7 @@ func GetGoImportByID(ctx context.Context, id int) (*GoImport, error) {
 }
 
 func GetAllGoImports(ctx context.Context) ([]GoImport, error) {
-	return db.Select[GoImport](
-		ctx,
+	return db.Select[GoImport](ctx,
 		`
 		SELECT id, path, vcs, repo_url, published
 		FROM goimports
@@ -46,8 +44,7 @@ func GetAllGoImports(ctx context.Context) ([]GoImport, error) {
 }
 
 func GetDraftGoImports(ctx context.Context) ([]GoImport, error) {
-	return db.Select[GoImport](
-		ctx,
+	return db.Select[GoImport](ctx,
 		`
 		SELECT id, path, vcs, repo_url, published
 		FROM goimports
@@ -59,8 +56,7 @@ func GetDraftGoImports(ctx context.Context) ([]GoImport, error) {
 
 func CreateGoImport(ctx context.Context, path, vcs, repoUrl string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO goimports (path, vcs, repo_url, published)
 		VALUES ($1, $2, $3, false)
@@ -77,8 +73,7 @@ func CreateGoImport(ctx context.Context, path, vcs, repoUrl string) (int, error)
 }
 
 func UpdateGoImport(ctx context.Context, id int, path, vcs, repoUrl string, published bool) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE goimports
 		SET path = $1, vcs = $2, repo_url = $3, published = $4

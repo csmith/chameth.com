@@ -63,8 +63,7 @@ func createGoImport(r *http.Request) (int, error) {
 }
 
 func applyUpdate(ctx context.Context, id int, form url.Values) error {
-	return goimports.UpdateGoImport(
-		ctx,
+	return goimports.UpdateGoImport(ctx,
 		id,
 		form.Get("path"),
 		form.Get("vcs"),

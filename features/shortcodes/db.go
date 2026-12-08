@@ -8,8 +8,7 @@ import (
 )
 
 func getShortcodeData(ctx context.Context, shortcode string, version int, argsHash string) (*shortcodeData, error) {
-	entry, err := db.Get[shortcodeData](
-		ctx,
+	entry, err := db.Get[shortcodeData](ctx,
 		`
 		SELECT id, shortcode, version, args_hash, args, data, next_refresh_at, retrieved_at
 		FROM shortcode_data
@@ -34,8 +33,7 @@ func upsertShortcodeData(
 	retrievedAt time.Time,
 	nextRefreshAt *time.Time,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		INSERT INTO shortcode_data (shortcode, version, args_hash, args, data, retrieved_at, next_refresh_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -68,8 +66,7 @@ func upsertShortcodeDataFailure(
 	failedAt time.Time,
 	nextRefreshAt *time.Time,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		INSERT INTO shortcode_data (shortcode, version, args_hash, args, data, retrieved_at, next_refresh_at)
 		VALUES ($1, $2, $3, $4, NULL, $5, $6)
@@ -87,8 +84,7 @@ func upsertShortcodeDataFailure(
 }
 
 func dueShortcodeData(ctx context.Context) ([]shortcodeData, error) {
-	return db.Select[shortcodeData](
-		ctx,
+	return db.Select[shortcodeData](ctx,
 		`
 		SELECT id, shortcode, version, args_hash, args, data, next_refresh_at, retrieved_at
 		FROM shortcode_data

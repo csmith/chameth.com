@@ -84,8 +84,7 @@ type Achievement struct {
 }
 
 func GetCharacter(ctx context.Context, client *http.Client, realm, name, at string) (*Character, error) {
-	character, err := twowords.GetJSON[Character](
-		ctx,
+	character, err := twowords.GetJSON[Character](ctx,
 		ogreStream,
 		client,
 		twowords.Path("/api/wow/characters/%s/%s", realm, name),
@@ -100,8 +99,7 @@ func GetCharacter(ctx context.Context, client *http.Client, realm, name, at stri
 // GetForeverCharacter fetches a WoW: Forever character by its key: the first
 // name and surname joined by a hyphen.
 func GetForeverCharacter(ctx context.Context, client *http.Client, key, at string) (*Character, error) {
-	character, err := twowords.GetJSON[Character](
-		ctx,
+	character, err := twowords.GetJSON[Character](ctx,
 		ogreStream,
 		client,
 		twowords.Path("/api/forever/characters/%s", key),

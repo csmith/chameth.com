@@ -29,8 +29,7 @@ func ActivitySummary(
 ) (map[string]GroupSummary, error) {
 	res, err := twowords.GetJSON[struct {
 		Groups map[string]GroupSummary `json:"groups"`
-	}](
-		ctx,
+	}](ctx,
 		pompeiBand,
 		client,
 		"/api/insights/activity-summary",
@@ -50,8 +49,7 @@ type DaySummary struct {
 func ActivityDays(ctx context.Context, client *http.Client, start, end, group string) ([]DaySummary, error) {
 	res, err := twowords.GetJSON[struct {
 		Days []DaySummary `json:"days"`
-	}](
-		ctx,
+	}](ctx,
 		pompeiBand,
 		client,
 		"/api/insights/activity-days",
@@ -90,8 +88,7 @@ func (r *DistanceRecord) RankingDistanceM() float64 {
 }
 
 func GetDistanceRecord(ctx context.Context, client *http.Client, group, start, end string) (*DistanceRecord, error) {
-	record, err := twowords.GetJSON[DistanceRecord](
-		ctx,
+	record, err := twowords.GetJSON[DistanceRecord](ctx,
 		pompeiBand,
 		client,
 		twowords.Path("/api/insights/distance-records/%s", group),
@@ -173,8 +170,7 @@ func (a *Activity) WalkingDistanceM() float64 {
 }
 
 func Activities(ctx context.Context, client *http.Client, group string) ([]Activity, error) {
-	activities, err := twowords.GetJSON[[]Activity](
-		ctx,
+	activities, err := twowords.GetJSON[[]Activity](ctx,
 		pompeiBand,
 		client,
 		"/api/activities",

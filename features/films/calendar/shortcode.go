@@ -31,8 +31,7 @@ func RegisterShortcodes(mgr *shortcodes.Manager, ts *tsnet.Server) {
 				return shortcodes.Result[[]films.WatchDay]{}, err
 			}
 
-			days, err := films.GetWatchDays(
-				ctx,
+			days, err := films.GetWatchDays(ctx,
 				ts.HTTPClient(),
 				w.start.Format(time.DateOnly),
 				w.end.Format(time.DateOnly),

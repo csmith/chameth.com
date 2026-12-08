@@ -22,8 +22,7 @@ func postPathsWithoutEmbeddings(ctx context.Context) ([]string, error) {
 }
 
 func relatedPostsByID(ctx context.Context, postID int, limit int) ([]PostMetadata, error) {
-	return db.Select[PostMetadata](
-		ctx,
+	return db.Select[PostMetadata](ctx,
 		`
 		SELECT id, path, title, date, format, published
 		FROM posts
@@ -45,8 +44,7 @@ func recentPostsBySimilarityScore(
 	unlikeCoeff, maxLikeDist, minScore, minUnlikeDist float64,
 	limit int,
 ) ([]Post, error) {
-	return db.Select[Post](
-		ctx,
+	return db.Select[Post](ctx,
 		`
 		WITH likes AS (
 			SELECT embedding

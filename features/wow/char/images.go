@@ -105,8 +105,7 @@ func ensureHistoricalPortrait(
 		return "", fmt.Errorf("failed to download portrait: %w", err)
 	}
 
-	if err := storePortrait(
-		ctx,
+	if err := storePortrait(ctx,
 		c.BlizzardID,
 		path,
 		c.Portrait.Sha256+".png",
@@ -121,8 +120,7 @@ func ensureHistoricalPortrait(
 }
 
 func mediaIDAtPath(ctx context.Context, path string) (int, error) {
-	return db.Get[int](
-		ctx,
+	return db.Get[int](ctx,
 		`
 		SELECT m.id
 		FROM media m
@@ -160,8 +158,7 @@ func storePortrait(
 	}()
 
 	var mediaID int
-	err = tx.QueryRowContext(
-		ctx,
+	err = tx.QueryRowContext(ctx,
 		`
 		INSERT INTO media (content_type, original_filename, data, width, height)
 		VALUES ($1, $2, $3, $4, $5)
@@ -177,8 +174,7 @@ func storePortrait(
 		return fmt.Errorf("failed to create media: %w", err)
 	}
 
-	res, err := tx.ExecContext(
-		ctx,
+	res, err := tx.ExecContext(ctx,
 		`
 		INSERT INTO media_relations (path, media_id, caption, description, role, entity_type, entity_id)
 		VALUES ($1, $2, $3, NULL, $4, 'wow_character', $5)

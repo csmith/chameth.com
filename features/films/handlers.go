@@ -173,8 +173,7 @@ func buildFilmData(ctx context.Context, film Film, page filmPage) (templates.Fil
 		AverageRating: averageRating(page.Reviews),
 		PosterPath:    derefString(film.PosterPath),
 		Syndications:  template.HTML(syndicationHTML),
-		PageData: content.CreatePageData(
-			ctx,
+		PageData: content.CreatePageData(ctx,
 			fmt.Sprintf("%s (%s)", page.Title, formatYear(page.Year)),
 			film.Path,
 			ogHeaders,

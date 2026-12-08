@@ -9,8 +9,7 @@ import (
 )
 
 func GetMediaByPath(ctx context.Context, path string) (*Media, error) {
-	media, err := db.Get[Media](
-		ctx,
+	media, err := db.Get[Media](ctx,
 		`
 		SELECT m.id, m.content_type, m.original_filename, m.data
 		FROM media m
@@ -30,8 +29,7 @@ func GetMediaRelationsForEntity(
 	entityType string,
 	entityID int,
 ) ([]MediaRelationWithDetails, error) {
-	return db.Select[MediaRelationWithDetails](
-		ctx,
+	return db.Select[MediaRelationWithDetails](ctx,
 		`
 		SELECT
 			mr.path, mr.media_id, mr.description, mr.caption, mr.role, mr.entity_type, mr.entity_id,
@@ -46,8 +44,7 @@ func GetMediaRelationsForEntity(
 }
 
 func GetAllMediaRelationsForEntityType(ctx context.Context, entityType string) ([]MediaRelation, error) {
-	return db.Select[MediaRelation](
-		ctx,
+	return db.Select[MediaRelation](ctx,
 		`
 		SELECT path, media_id, description, caption, role, entity_type, entity_id
 		FROM media_relations
@@ -62,8 +59,7 @@ func GetOpenGraphDetailsForEntity(
 	entityType string,
 	entityID int,
 ) (*MediaRelationWithDetails, error) {
-	relation, err := db.Get[MediaRelationWithDetails](
-		ctx,
+	relation, err := db.Get[MediaRelationWithDetails](ctx,
 		`
 		SELECT
 			mr.path, mr.media_id, mr.description, mr.caption, mr.role, mr.entity_type, mr.entity_id,
@@ -86,8 +82,7 @@ func GetOpenGraphDetailsForEntity(
 }
 
 func GetOpenGraphImageForEntity(ctx context.Context, entityType string, entityID int) (*OpenGraphImage, error) {
-	image, err := db.Get[OpenGraphImage](
-		ctx,
+	image, err := db.Get[OpenGraphImage](ctx,
 		`
 		SELECT mr.path, mr.description, m.width, m.height
 		FROM media_relations mr
@@ -112,8 +107,7 @@ func GetOpenGraphImageVariantsForEntity(
 	entityType string,
 	entityID int,
 ) ([]MediaImageVariant, error) {
-	return db.Select[MediaImageVariant](
-		ctx,
+	return db.Select[MediaImageVariant](ctx,
 		`
 		SELECT mr.path, m.content_type, COALESCE(mr.description, '') AS description
 		FROM media_relations mr
@@ -140,8 +134,7 @@ func CreateMedia(
 	width, height *int,
 	parentMediaID *int,
 ) (int, error) {
-	return db.Get[int](
-		ctx,
+	return db.Get[int](ctx,
 		`
 		INSERT INTO media (content_type, original_filename, data, width, height, parent_media_id)
 		VALUES ($1, $2, $3, $4, $5, $6)
@@ -157,8 +150,7 @@ func CreateMedia(
 }
 
 func UpdateMediaData(ctx context.Context, id int, data []byte, width, height *int) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE media SET data = $1, width = $2, height = $3 WHERE id = $4
 	`,
@@ -177,8 +169,7 @@ func UpdateMedia(
 	data []byte,
 	width, height *int,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE media SET content_type = $1, original_filename = $2, data = $3, width = $4, height = $5 WHERE id = $6
 	`,
@@ -193,8 +184,7 @@ func UpdateMedia(
 }
 
 func GetAllMedia(ctx context.Context) ([]MediaMetadata, error) {
-	return db.Select[MediaMetadata](
-		ctx,
+	return db.Select[MediaMetadata](ctx,
 		`
 		SELECT id, content_type, original_filename, width, height, parent_media_id
 		FROM media
@@ -204,8 +194,7 @@ func GetAllMedia(ctx context.Context) ([]MediaMetadata, error) {
 }
 
 func GetMediaByID(ctx context.Context, id int) (*Media, error) {
-	media, err := db.Get[Media](
-		ctx,
+	media, err := db.Get[Media](ctx,
 		`
 		SELECT id, content_type, original_filename, data, width, height, parent_media_id
 		FROM media
@@ -226,8 +215,7 @@ func UpdateMediaRelation(
 	path string,
 	caption, description, role *string,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE media_relations
 		SET caption = $1, description = $2, role = $3
@@ -244,8 +232,7 @@ func UpdateMediaRelation(
 }
 
 func DeleteMediaRelation(ctx context.Context, entityType string, entityID int, path string) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		DELETE FROM media_relations
 		WHERE entity_type = $1 AND entity_id = $2 AND path = $3
@@ -263,8 +250,7 @@ func UpdateMediaRelationVariants(
 	entityID, parentMediaID int,
 	caption, description *string,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE media_relations
 		SET caption = $1, description = $2
@@ -283,8 +269,7 @@ func UpdateMediaRelationVariants(
 }
 
 func GetAvailableMediaForEntity(ctx context.Context, entityType string, entityID int) ([]MediaMetadata, error) {
-	return db.Select[MediaMetadata](
-		ctx,
+	return db.Select[MediaMetadata](ctx,
 		`
 		SELECT id, content_type, original_filename, width, height, parent_media_id
 		FROM media
@@ -306,8 +291,7 @@ func CreateMediaRelation(
 	path string,
 	caption, description, role *string,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		INSERT INTO media_relations (path, media_id, caption, description, role, entity_type, entity_id)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)

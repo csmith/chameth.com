@@ -8,8 +8,7 @@ import (
 )
 
 func GetStaticPageByPath(ctx context.Context, path string) (*StaticPage, error) {
-	page, err := db.Get[StaticPage](
-		ctx,
+	page, err := db.Get[StaticPage](ctx,
 		`
 		SELECT p.id, p.path, p.title, p.content, p.raw, p.parent_id,
 		       parent.path AS parent_path, parent.title AS parent_title
@@ -27,8 +26,7 @@ func GetStaticPageByPath(ctx context.Context, path string) (*StaticPage, error) 
 }
 
 func GetStaticPageByID(ctx context.Context, id int) (*StaticPage, error) {
-	page, err := db.Get[StaticPage](
-		ctx,
+	page, err := db.Get[StaticPage](ctx,
 		`
 		SELECT id, path, title, content, published, raw, parent_id, sitemap_frequency, sitemap_priority
 		FROM staticpages WHERE id = $1
@@ -42,8 +40,7 @@ func GetStaticPageByID(ctx context.Context, id int) (*StaticPage, error) {
 }
 
 func GetAllStaticPages(ctx context.Context) ([]StaticPageMetadata, error) {
-	return db.Select[StaticPageMetadata](
-		ctx,
+	return db.Select[StaticPageMetadata](ctx,
 		`
 		SELECT id, path, title, published, raw, parent_id, sitemap_frequency, sitemap_priority
 		FROM staticpages WHERE published = true ORDER BY title ASC
@@ -52,8 +49,7 @@ func GetAllStaticPages(ctx context.Context) ([]StaticPageMetadata, error) {
 }
 
 func GetDraftStaticPages(ctx context.Context) ([]StaticPageMetadata, error) {
-	return db.Select[StaticPageMetadata](
-		ctx,
+	return db.Select[StaticPageMetadata](ctx,
 		`
 		SELECT id, path, title, published, raw, parent_id, sitemap_frequency, sitemap_priority
 		FROM staticpages WHERE published = false ORDER BY title ASC
@@ -62,8 +58,7 @@ func GetDraftStaticPages(ctx context.Context) ([]StaticPageMetadata, error) {
 }
 
 func ListStaticPagesMetadata(ctx context.Context) ([]StaticPageMetadata, error) {
-	return db.Select[StaticPageMetadata](
-		ctx,
+	return db.Select[StaticPageMetadata](ctx,
 		`
 		SELECT id, path, title, published, raw, parent_id, sitemap_frequency, sitemap_priority
 		FROM staticpages ORDER BY title ASC
@@ -73,8 +68,7 @@ func ListStaticPagesMetadata(ctx context.Context) ([]StaticPageMetadata, error) 
 
 func CreateStaticPage(ctx context.Context, path, title string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO staticpages (path, title, content, published)
 		VALUES ($1, $2, '', false)
@@ -90,8 +84,7 @@ func CreateStaticPage(ctx context.Context, path, title string) (int, error) {
 }
 
 func GetSitemapStaticPages(ctx context.Context) ([]StaticPageMetadata, error) {
-	return db.Select[StaticPageMetadata](
-		ctx,
+	return db.Select[StaticPageMetadata](ctx,
 		`
 		SELECT id, path, title, published, raw, sitemap_frequency, sitemap_priority
 		FROM staticpages
@@ -112,8 +105,7 @@ func UpdateStaticPage(
 	sitemapFrequency *string,
 	sitemapPriority *float64,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE staticpages
 		SET path = $1, title = $2, content = $3, published = $4, raw = $5,

@@ -115,8 +115,7 @@ func applyUpdate(ctx context.Context, id int, form url.Values) error {
 		}
 	}
 
-	if err := pages.UpdateStaticPage(
-		ctx,
+	if err := pages.UpdateStaticPage(ctx,
 		id,
 		form.Get("path"),
 		form.Get("title"),

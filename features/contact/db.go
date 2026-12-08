@@ -8,8 +8,7 @@ import (
 )
 
 func messageSeenSince(ctx context.Context, message string, since time.Time) (bool, error) {
-	return db.Get[bool](
-		ctx,
+	return db.Get[bool](ctx,
 		`
 		SELECT EXISTS (
 			SELECT 1
@@ -23,8 +22,7 @@ func messageSeenSince(ctx context.Context, message string, since time.Time) (boo
 }
 
 func checkPairCounts(ctx context.Context) ([]checkPairCount, error) {
-	return db.Select[checkPairCount](
-		ctx,
+	return db.Select[checkPairCount](ctx,
 		`
 		WITH caught AS (
 			SELECT DISTINCT id, jsonb_array_elements_text(checks) AS check_name

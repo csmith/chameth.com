@@ -15,8 +15,7 @@ func imagePath(bggID int) string {
 }
 
 func rehostedImagePaths(ctx context.Context) (map[string]bool, error) {
-	paths, err := db.Select[string](
-		ctx,
+	paths, err := db.Select[string](ctx,
 		`
 		SELECT path
 		FROM media_relations
@@ -50,8 +49,7 @@ func createBoardgameImage(ctx context.Context, bggID int, name, contentType stri
 	}()
 
 	var mediaID int
-	err = tx.QueryRowContext(
-		ctx,
+	err = tx.QueryRowContext(ctx,
 		`
 		INSERT INTO media (content_type, original_filename, data)
 		VALUES ($1, $2, $3)
@@ -65,8 +63,7 @@ func createBoardgameImage(ctx context.Context, bggID int, name, contentType stri
 		return fmt.Errorf("failed to create media: %w", err)
 	}
 
-	res, err := tx.ExecContext(
-		ctx,
+	res, err := tx.ExecContext(ctx,
 		`
 		INSERT INTO media_relations (path, media_id, caption, description, role, entity_type, entity_id)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)

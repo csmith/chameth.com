@@ -12,8 +12,7 @@ import (
 const roughWordCount = "(SELECT count(*) FROM regexp_matches(content, '\\S+', 'g'))"
 
 func GetAllPosts(ctx context.Context) ([]PostMetadata, error) {
-	return db.Select[PostMetadata](
-		ctx,
+	return db.Select[PostMetadata](ctx,
 		`
 		SELECT id, path, title, date, format, published,
 		`+roughWordCount+` AS words
@@ -25,8 +24,7 @@ func GetAllPosts(ctx context.Context) ([]PostMetadata, error) {
 }
 
 func GetDraftPosts(ctx context.Context) ([]PostMetadata, error) {
-	return db.Select[PostMetadata](
-		ctx,
+	return db.Select[PostMetadata](ctx,
 		`
 		SELECT id, path, title, date, format, published,
 		`+roughWordCount+` AS words
@@ -38,8 +36,7 @@ func GetDraftPosts(ctx context.Context) ([]PostMetadata, error) {
 }
 
 func GetPostByID(ctx context.Context, id int) (*Post, error) {
-	post, err := db.Get[Post](
-		ctx,
+	post, err := db.Get[Post](ctx,
 		`
 		SELECT id, path, title, content, date, format, published,
 		`+roughWordCount+` AS words
@@ -57,8 +54,7 @@ func GetPostByID(ctx context.Context, id int) (*Post, error) {
 
 func CreatePost(ctx context.Context, path, title string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO posts (path, title, content, date, format, published)
 		VALUES ($1, $2, '', CURRENT_DATE, 'long', false)
@@ -75,8 +71,7 @@ func CreatePost(ctx context.Context, path, title string) (int, error) {
 
 func CreateDraftPost(ctx context.Context, path, title, content, date, format string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO posts (path, title, content, date, format, published)
 		VALUES ($1, $2, $3, $4, $5, false)
@@ -95,8 +90,7 @@ func CreateDraftPost(ctx context.Context, path, title, content, date, format str
 }
 
 func UpdatePost(ctx context.Context, id int, path, title, content, date, format string, published bool) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE posts
 		SET path = $1, title = $2, content = $3, date = $4, format = $5, published = $6
@@ -125,8 +119,7 @@ func DeletePost(ctx context.Context, id int) error {
 }
 
 func GetPostByPath(ctx context.Context, path string) (*Post, error) {
-	post, err := db.Get[Post](
-		ctx,
+	post, err := db.Get[Post](ctx,
 		`
 		SELECT id, path, title, content, date, format
 		FROM posts
@@ -143,8 +136,7 @@ func GetPostByPath(ctx context.Context, path string) (*Post, error) {
 }
 
 func GetRecentPosts(ctx context.Context, limit int) ([]PostMetadata, error) {
-	return db.Select[PostMetadata](
-		ctx,
+	return db.Select[PostMetadata](ctx,
 		`
 		SELECT id, path, title, date, format, published
 		FROM posts
@@ -157,8 +149,7 @@ func GetRecentPosts(ctx context.Context, limit int) ([]PostMetadata, error) {
 }
 
 func GetRecentPostsWithContent(ctx context.Context, limit int) ([]Post, error) {
-	return db.Select[Post](
-		ctx,
+	return db.Select[Post](ctx,
 		`
 		SELECT id, path, title, date, format, content
 		FROM posts
@@ -171,8 +162,7 @@ func GetRecentPostsWithContent(ctx context.Context, limit int) ([]Post, error) {
 }
 
 func GetRecentPostsWithContentByFormat(ctx context.Context, limit int, format string) ([]Post, error) {
-	return db.Select[Post](
-		ctx,
+	return db.Select[Post](ctx,
 		`
 		SELECT id, path, title, date, format, content
 		FROM posts

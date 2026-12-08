@@ -113,8 +113,7 @@ func storeCover(ctx context.Context, c coverRef, contentType string, data []byte
 	_, subtype, _ := strings.Cut(contentType, "/")
 	filename := fmt.Sprintf("music-%s-%d.%s", c.entityType, c.id, subtype)
 	var mediaID int
-	err = tx.QueryRowContext(
-		ctx,
+	err = tx.QueryRowContext(ctx,
 		`
 		INSERT INTO media (content_type, original_filename, data)
 		VALUES ($1, $2, $3)
@@ -133,8 +132,7 @@ func storeCover(ctx context.Context, c coverRef, contentType string, data []byte
 	if c.entityType == "artist" {
 		description = "Image of " + c.name
 	}
-	res, err := tx.ExecContext(
-		ctx,
+	res, err := tx.ExecContext(ctx,
 		`
 		INSERT INTO media_relations (path, media_id, caption, description, role, entity_type, entity_id)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)

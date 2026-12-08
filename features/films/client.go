@@ -137,8 +137,7 @@ func GetReviews(ctx context.Context, client *http.Client, q ReviewQuery) ([]Revi
 
 	res, err := twowords.GetJSON[struct {
 		Reviews []reviewWithFilm `json:"reviews"`
-	}](
-		ctx,
+	}](ctx,
 		tiredScroll,
 		client,
 		"/api/reviews",

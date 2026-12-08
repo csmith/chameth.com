@@ -39,8 +39,7 @@ const (
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		xtemporal.KeepWorkerRunning(
-			ctx,
+		xtemporal.KeepWorkerRunning(ctx,
 			func() xtemporal.Worker {
 				// One embedding at a time, so a backlog doesn't swamp Ollama.
 				w := worker.New(tc, embeddingTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 1})
@@ -62,8 +61,7 @@ func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 // generated, it is generated again once that finishes so it reflects the
 // latest content.
 func EmbedPost(ctx context.Context, tc client.Client, path string) error {
-	_, err := tc.SignalWithStartWorkflow(
-		ctx,
+	_, err := tc.SignalWithStartWorkflow(ctx,
 		"embed-post:"+path,
 		postChangedSignal,
 		nil,
@@ -90,8 +88,7 @@ func embedMissingPosts(ctx context.Context, tc client.Client) error {
 }
 
 func embedPostWorkflow(ctx workflow.Context, path string) error {
-	ctx = workflow.WithActivityOptions(
-		ctx,
+	ctx = workflow.WithActivityOptions(ctx,
 		workflow.ActivityOptions{
 			StartToCloseTimeout: 5 * time.Minute,
 			RetryPolicy: &sdktemporal.RetryPolicy{
@@ -231,8 +228,7 @@ func GetRecentPostsBySimilarity(ctx context.Context, likeSlugs, unlikeSlugs []st
 	// where an untyped parameter would be inferred as an integer and truncated.
 	maxLikeDist := 1 - minLikeSimilarity
 	minUnlikeDist := 1 - maxUnlikeSimilarity
-	return recentPostsBySimilarityScore(
-		ctx,
+	return recentPostsBySimilarityScore(ctx,
 		slugsToPaths(likeSlugs),
 		slugsToPaths(unlikeSlugs),
 		unlikeCoefficient,

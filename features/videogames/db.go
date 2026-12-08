@@ -10,8 +10,7 @@ import (
 )
 
 func GetVideoGameByID(ctx context.Context, id int) (*VideoGame, error) {
-	game, err := db.Get[VideoGame](
-		ctx,
+	game, err := db.Get[VideoGame](ctx,
 		`
 		SELECT id, title, platform, overview, published, path
 		FROM video_games WHERE id = $1
@@ -25,8 +24,7 @@ func GetVideoGameByID(ctx context.Context, id int) (*VideoGame, error) {
 }
 
 func GetAllVideoGames(ctx context.Context) ([]VideoGame, error) {
-	return db.Select[VideoGame](
-		ctx,
+	return db.Select[VideoGame](ctx,
 		`
 		SELECT id, title, platform, overview, published, path
 		FROM video_games ORDER BY title
@@ -35,8 +33,7 @@ func GetAllVideoGames(ctx context.Context) ([]VideoGame, error) {
 }
 
 func GetAllVideoGamesWithReviews(ctx context.Context) ([]VideoGameWithReview, error) {
-	rows, err := db.Query(
-		ctx,
+	rows, err := db.Query(ctx,
 		`
 		SELECT
 			vg.id, vg.title, vg.platform, vg.overview, vg.published, vg.path,
@@ -115,8 +112,7 @@ func GetAllVideoGamesWithReviews(ctx context.Context) ([]VideoGameWithReview, er
 
 func CreateVideoGame(ctx context.Context, title, platform, overview, path string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO video_games (title, platform, overview, published, path)
 		VALUES ($1, $2, $3, false, $4)
@@ -134,8 +130,7 @@ func CreateVideoGame(ctx context.Context, title, platform, overview, path string
 }
 
 func UpdateVideoGame(ctx context.Context, id int, title, platform, overview, path string, published bool) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE video_games
 		SET title = $1, platform = $2, overview = $3, published = $4, path = $5
@@ -155,8 +150,7 @@ func UpdateVideoGame(ctx context.Context, id int, title, platform, overview, pat
 }
 
 func GetVideoGameByPath(ctx context.Context, path string) (*VideoGame, error) {
-	game, err := db.Get[VideoGame](
-		ctx,
+	game, err := db.Get[VideoGame](ctx,
 		`
 		SELECT id, title, platform, overview, published, path
 		FROM video_games WHERE path = $1 OR path = $2
@@ -179,8 +173,7 @@ func DeleteVideoGame(ctx context.Context, id int) error {
 }
 
 func GetVideoGameReviewByID(ctx context.Context, id int) (*VideoGameReview, error) {
-	review, err := db.Get[VideoGameReview](
-		ctx,
+	review, err := db.Get[VideoGameReview](ctx,
 		`
 		SELECT id, video_game_id, played_date, rating, playtime, completion_status, notes, published
 		FROM video_game_reviews WHERE id = $1
@@ -194,8 +187,7 @@ func GetVideoGameReviewByID(ctx context.Context, id int) (*VideoGameReview, erro
 }
 
 func GetVideoGameReviewsByVideoGameID(ctx context.Context, gameID int) ([]VideoGameReview, error) {
-	return db.Select[VideoGameReview](
-		ctx,
+	return db.Select[VideoGameReview](ctx,
 		`
 		SELECT id, video_game_id, played_date, rating, playtime, completion_status, notes, published
 		FROM video_game_reviews WHERE video_game_id = $1
@@ -216,8 +208,7 @@ func CreateVideoGameReview(
 	notes string,
 ) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO video_game_reviews (video_game_id, rating, played_date, playtime, completion_status, notes, published)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -247,8 +238,7 @@ func UpdateVideoGameReview(
 	published bool,
 	notes string,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE video_game_reviews
 		SET rating = $1, played_date = $2, playtime = $3, completion_status = $4, notes = $5, published = $6
@@ -269,8 +259,7 @@ func UpdateVideoGameReview(
 }
 
 func GetVideoGameReviewWithGameAndPoster(ctx context.Context, reviewID int) (*VideoGameReviewWithGameAndPoster, error) {
-	result, err := db.Get[VideoGameReviewWithGameAndPoster](
-		ctx,
+	result, err := db.Get[VideoGameReviewWithGameAndPoster](ctx,
 		`
 		SELECT
 			vgr.id as "videogamereview.id", vgr.video_game_id as "videogamereview.video_game_id",
@@ -303,8 +292,7 @@ func GetVideoGameReviewWithGameAndPoster(ctx context.Context, reviewID int) (*Vi
 func GetAllPublishedVideoGameReviewsWithGameAndPosters(
 	ctx context.Context,
 ) ([]VideoGameReviewWithGameAndPoster, error) {
-	return db.Select[VideoGameReviewWithGameAndPoster](
-		ctx,
+	return db.Select[VideoGameReviewWithGameAndPoster](ctx,
 		`
 		SELECT
 			vgr.id as "videogamereview.id", vgr.video_game_id as "videogamereview.video_game_id",
@@ -333,8 +321,7 @@ func GetRecentPublishedVideoGameReviewsWithGameAndPosters(
 	ctx context.Context,
 	limit int,
 ) ([]VideoGameReviewWithGameAndPoster, error) {
-	return db.Select[VideoGameReviewWithGameAndPoster](
-		ctx,
+	return db.Select[VideoGameReviewWithGameAndPoster](ctx,
 		`
 		SELECT
 			vgr.id as "videogamereview.id", vgr.video_game_id as "videogamereview.video_game_id",

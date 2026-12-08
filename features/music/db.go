@@ -10,8 +10,7 @@ import (
 // rehostedCoverPaths returns the paths of all album and artist art already
 // in the media library.
 func rehostedCoverPaths(ctx context.Context) (map[string]bool, error) {
-	paths, err := db.Select[string](
-		ctx,
+	paths, err := db.Select[string](ctx,
 		`
 		SELECT path
 		FROM media_relations

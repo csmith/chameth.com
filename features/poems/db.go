@@ -8,8 +8,7 @@ import (
 )
 
 func GetPoemByPath(ctx context.Context, path string) (*Poem, error) {
-	poem, err := db.Get[Poem](
-		ctx,
+	poem, err := db.Get[Poem](ctx,
 		`
 		SELECT id, path, title, poem, notes, date, published
 		FROM poems
@@ -25,8 +24,7 @@ func GetPoemByPath(ctx context.Context, path string) (*Poem, error) {
 }
 
 func GetPoemByID(ctx context.Context, id int) (*Poem, error) {
-	poem, err := db.Get[Poem](
-		ctx,
+	poem, err := db.Get[Poem](ctx,
 		`
 		SELECT id, path, title, poem, notes, date, published
 		FROM poems
@@ -41,8 +39,7 @@ func GetPoemByID(ctx context.Context, id int) (*Poem, error) {
 }
 
 func GetAllPoems(ctx context.Context) ([]PoemMetadata, error) {
-	return db.Select[PoemMetadata](
-		ctx,
+	return db.Select[PoemMetadata](ctx,
 		`
 		SELECT id, path, title, date, published
 		FROM poems
@@ -53,8 +50,7 @@ func GetAllPoems(ctx context.Context) ([]PoemMetadata, error) {
 }
 
 func GetDraftPoems(ctx context.Context) ([]PoemMetadata, error) {
-	return db.Select[PoemMetadata](
-		ctx,
+	return db.Select[PoemMetadata](ctx,
 		`
 		SELECT id, path, title, date, published
 		FROM poems
@@ -66,8 +62,7 @@ func GetDraftPoems(ctx context.Context) ([]PoemMetadata, error) {
 
 func CreatePoem(ctx context.Context, path, title string) (int, error) {
 	var id int
-	err := db.QueryRow(
-		ctx,
+	err := db.QueryRow(ctx,
 		`
 		INSERT INTO poems (path, title, poem, notes, date, published)
 		VALUES ($1, $2, '', '', CURRENT_DATE, false)
@@ -83,8 +78,7 @@ func CreatePoem(ctx context.Context, path, title string) (int, error) {
 }
 
 func UpdatePoem(ctx context.Context, id int, path, title, poem, notes, date string, published bool) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE poems
 		SET path = $1, title = $2, poem = $3, notes = $4, date = $5, published = $6
@@ -105,8 +99,7 @@ func UpdatePoem(ctx context.Context, id int, path, title, poem, notes, date stri
 }
 
 func GetRecentPoemsWithContent(ctx context.Context, limit int) ([]Poem, error) {
-	return db.Select[Poem](
-		ctx,
+	return db.Select[Poem](ctx,
 		`
 		SELECT id, path, title, poem, notes, date, published
 		FROM poems

@@ -182,8 +182,7 @@ func (m *Manager) fetchData(
 		// untouched. Failed retrieves never supply a final refresh time:
 		// with no data there is nothing to freeze.
 		next := retrievedAt.Add(fetchRetryDelay)
-		if upsertErr := upsertShortcodeDataFailure(
-			ctx,
+		if upsertErr := upsertShortcodeDataFailure(ctx,
 			name,
 			reg.version,
 			argsHash,

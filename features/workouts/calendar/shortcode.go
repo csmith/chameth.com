@@ -83,8 +83,7 @@ func retrieve(ctx context.Context, client *http.Client, args []string) (shortcod
 		return shortcodes.Result[[]dayEntry]{}, err
 	}
 
-	days, err := workouts.ActivityDays(
-		ctx,
+	days, err := workouts.ActivityDays(ctx,
 		client,
 		w.start.Format("2006-01-02"),
 		w.end.AddDate(0, 0, 1).Format("2006-01-02"),

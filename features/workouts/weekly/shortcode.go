@@ -65,8 +65,7 @@ func retrieve(ctx context.Context, client *http.Client, args []string) (shortcod
 	}
 	endExclusive := lastMonday.AddDate(0, 0, 7)
 
-	days, err := workouts.ActivityDays(
-		ctx,
+	days, err := workouts.ActivityDays(ctx,
 		client,
 		firstMonday.Format("2006-01-02"),
 		endExclusive.Format("2006-01-02"),

@@ -51,8 +51,7 @@ func toEditData(_ context.Context, poem *poems.Poem) (templates.EditPoemData, er
 }
 
 func applyUpdate(ctx context.Context, id int, form url.Values) error {
-	if err := poems.UpdatePoem(
-		ctx,
+	if err := poems.UpdatePoem(ctx,
 		id,
 		form.Get("path"),
 		form.Get("title"),

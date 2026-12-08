@@ -42,8 +42,7 @@ func serve(ctx context.Context, s *tsnet.Server, rm *routing.Manager) error {
 		return err
 	}
 
-	return tailscale.Serve(
-		ctx,
+	return tailscale.Serve(ctx,
 		s,
 		name,
 		middleware.Chain(

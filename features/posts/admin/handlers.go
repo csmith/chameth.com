@@ -103,8 +103,7 @@ func applyUpdate(tc client.Client) func(context.Context, int, url.Values) error 
 		path := form.Get("path")
 		published := form.Get("published") == "true"
 
-		if err := posts.UpdatePost(
-			ctx,
+		if err := posts.UpdatePost(ctx,
 			id,
 			path,
 			form.Get("title"),

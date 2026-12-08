@@ -102,8 +102,7 @@ func announceToIrc(tc client.Client, message string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), ircStartTimeout)
 	defer cancel()
 
-	_, err := tc.ExecuteWorkflow(
-		ctx,
+	_, err := tc.ExecuteWorkflow(ctx,
 		client.StartWorkflowOptions{TaskQueue: ircTaskQueue},
 		ircWorkflowName,
 		input{Source: ircSource, Message: message},

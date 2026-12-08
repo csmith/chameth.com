@@ -39,8 +39,7 @@ func retrieve(ctx context.Context, client *http.Client) (shortcodes.Result[*cach
 		return shortcodes.Result[*cached]{RefreshAt: refreshAt}, nil
 	}
 
-	covers, err := music.EnsureAlbumCovers(
-		ctx,
+	covers, err := music.EnsureAlbumCovers(ctx,
 		client,
 		[]music.Album{{
 			ID:         np.AlbumID,

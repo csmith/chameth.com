@@ -45,8 +45,7 @@ func startWorkflow(ctx context.Context, tc client.Client, sub submission) error 
 
 func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 	return func() {
-		xtemporal.KeepWorkerRunning(
-			ctx,
+		xtemporal.KeepWorkerRunning(ctx,
 			func() xtemporal.Worker {
 				w := worker.New(tc, taskQueue, worker.Options{})
 				w.RegisterWorkflowWithOptions(contactWorkflow, workflow.RegisterOptions{Name: workflowName})
@@ -65,8 +64,7 @@ func contactWorkflow(ctx workflow.Context, sub submission) error {
 
 	// Never retried: the rate limiter records the address on the first
 	// attempt, so a retry would reject its own submission.
-	checksCtx := workflow.WithActivityOptions(
-		ctx,
+	checksCtx := workflow.WithActivityOptions(ctx,
 		workflow.ActivityOptions{
 			StartToCloseTimeout: time.Minute,
 			RetryPolicy:         &sdktemporal.RetryPolicy{MaximumAttempts: 1},
@@ -93,8 +91,7 @@ func contactWorkflow(ctx workflow.Context, sub submission) error {
 		}
 	}
 
-	recordCtx := workflow.WithActivityOptions(
-		ctx,
+	recordCtx := workflow.WithActivityOptions(ctx,
 		workflow.ActivityOptions{
 			StartToCloseTimeout: 30 * time.Second,
 			RetryPolicy:         &sdktemporal.RetryPolicy{MaximumAttempts: 5},
@@ -111,8 +108,7 @@ func contactWorkflow(ctx workflow.Context, sub submission) error {
 	}
 
 	return workflow.ExecuteActivity(
-		workflow.WithActivityOptions(
-			ctx,
+		workflow.WithActivityOptions(ctx,
 			workflow.ActivityOptions{
 				StartToCloseTimeout: time.Minute,
 				RetryPolicy: &sdktemporal.RetryPolicy{
@@ -131,8 +127,7 @@ func contactWorkflow(ctx workflow.Context, sub submission) error {
 // checkSpam asks German Mall's check-blog-spam workflow for a verdict. The
 // child is never retried, as each run is a billable model call.
 func checkSpam(ctx workflow.Context, sub submission) (spamVerdict, error) {
-	ctx = workflow.WithChildOptions(
-		ctx,
+	ctx = workflow.WithChildOptions(ctx,
 		workflow.ChildWorkflowOptions{
 			TaskQueue:                germanMallTaskQueue,
 			WorkflowExecutionTimeout: germanMallTimeout,
@@ -150,8 +145,7 @@ func checkSpam(ctx workflow.Context, sub submission) (spamVerdict, error) {
 		Status string      `json:"status"`
 		Output spamVerdict `json:"output"`
 	}
-	err := workflow.ExecuteChildWorkflow(
-		ctx,
+	err := workflow.ExecuteChildWorkflow(ctx,
 		germanMallWorkflow,
 		gmRequest{
 			Workflow: spamCheckWorkflow,
@@ -197,8 +191,7 @@ func recordActivity(ctx context.Context, sub submission, failed []cause, llmReas
 	for i, c := range failed {
 		failedStrings[i] = string(c)
 	}
-	return metrics.RecordContactSubmission(
-		ctx,
+	return metrics.RecordContactSubmission(ctx,
 		metrics.ContactSubmission{
 			WorkflowID:   activity.GetInfo(ctx).WorkflowExecution.ID,
 			Method:       string(sub.Method),

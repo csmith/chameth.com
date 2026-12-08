@@ -13,8 +13,7 @@ func GetAllProjectSections(ctx context.Context) ([]ProjectSection, error) {
 }
 
 func GetProjectsInSection(ctx context.Context, sectionID int) ([]Project, error) {
-	return db.Select[Project](
-		ctx,
+	return db.Select[Project](ctx,
 		`
 		SELECT id, section, name, icon, pinned, description
 		FROM projects
@@ -26,8 +25,7 @@ func GetProjectsInSection(ctx context.Context, sectionID int) ([]Project, error)
 }
 
 func GetAllProjects(ctx context.Context) ([]Project, error) {
-	return db.Select[Project](
-		ctx,
+	return db.Select[Project](ctx,
 		`
 		SELECT id, section, name, icon, pinned, description
 		FROM projects
@@ -38,8 +36,7 @@ func GetAllProjects(ctx context.Context) ([]Project, error) {
 }
 
 func GetDraftProjects(ctx context.Context) ([]Project, error) {
-	return db.Select[Project](
-		ctx,
+	return db.Select[Project](ctx,
 		`
 		SELECT id, section, name, icon, pinned, description
 		FROM projects
@@ -50,8 +47,7 @@ func GetDraftProjects(ctx context.Context) ([]Project, error) {
 }
 
 func GetProjectByID(ctx context.Context, id int) (*Project, error) {
-	project, err := db.Get[Project](
-		ctx,
+	project, err := db.Get[Project](ctx,
 		`
 		SELECT id, section, name, icon, pinned, description, published
 		FROM projects
@@ -76,8 +72,7 @@ func CreateProject(ctx context.Context, name string) (int, error) {
 	defaultSection := sections[0].ID
 
 	var id int
-	err = db.QueryRow(
-		ctx,
+	err = db.QueryRow(ctx,
 		`
 		INSERT INTO projects (section, name, icon, pinned, description, published)
 		VALUES ($1, $2, '', false, '', false)
@@ -99,8 +94,7 @@ func UpdateProject(
 	section int,
 	pinned, published bool,
 ) error {
-	_, err := db.Exec(
-		ctx,
+	_, err := db.Exec(ctx,
 		`
 		UPDATE projects
 		SET section = $1, name = $2, icon = $3, pinned = $4, description = $5, published = $6

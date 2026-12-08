@@ -31,8 +31,7 @@ func RegisterShortcodes(mgr *shortcodes.Manager, ts *tsnet.Server) {
 				return shortcodes.Result[[]films.ReviewEntry]{}, err
 			}
 
-			entries, err := films.GetReviews(
-				ctx,
+			entries, err := films.GetReviews(ctx,
 				ts.HTTPClient(),
 				films.ReviewQuery{
 					Start:     start.Format(time.DateOnly),

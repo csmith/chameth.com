@@ -79,8 +79,7 @@ func sendMail(ctx context.Context, msg []byte) error {
 	if *smtpUsername != "" {
 		auth = smtp.PlainAuth("", *smtpUsername, *smtpPassword, *smtpServer)
 	}
-	return xsmtp.SendMail(
-		ctx,
+	return xsmtp.SendMail(ctx,
 		net.JoinHostPort(*smtpServer, strconv.Itoa(*smtpPort)),
 		auth,
 		*fromAddress,
