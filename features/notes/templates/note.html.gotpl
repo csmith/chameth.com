@@ -1,7 +1,8 @@
 {{/* gotype: chameth.com/chameth.com/features/notes/templates.NoteData*/}}
-<article class="note h-entry">
+<article class="note raised-box h-entry" data-title="{{.Friendly}}">
+    <time class="dt-published" datetime="{{.Iso}}" hidden>{{.Friendly}}</time>
     <div class="e-content p-name">{{.Content}}</div>
-    <p class="date">
-        <a class="u-url plain-link" href="{{.Path}}"><time class="dt-published" datetime="{{.Iso}}">{{.Friendly}}</time></a>
-    </p>
+    <footer>
+        <a class="u-url" href="{{.Path}}">Permalink</a>
+    </footer>
 </article>

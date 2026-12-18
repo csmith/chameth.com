@@ -6,10 +6,7 @@
 }
 
 .note {
-    background-color: var(--background-alt-colour);
-    border-left: 3px solid var(--accent-colour);
-    border-radius: var(--border-radius);
-    padding: var(--smedium-space);
+    padding: var(--raised-box-title-padding) var(--smedium-space) var(--smedium-space);
 
     .e-content {
         overflow-wrap: anywhere;
@@ -19,7 +16,8 @@
         }
     }
 
-    .date {
-        margin: 0;
+    footer {
+        font-size: var(--font-size-small);
+        text-align: right;
     }
 }

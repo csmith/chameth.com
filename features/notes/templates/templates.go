@@ -45,6 +45,7 @@ var notePageTemplate = parsePage("notepage.html.gotpl")
 type NotePageData struct {
 	parenttemplates.PageData
 	Note template.HTML
+	Date string
 }
 
 func RenderNotePage(w io.Writer, data NotePageData) error {

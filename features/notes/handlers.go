@@ -56,7 +56,11 @@ func handleNote(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	err = templates.RenderNotePage(w, templates.NotePageData{PageData: pageData, Note: rendered})
+	err = templates.RenderNotePage(w, templates.NotePageData{
+		PageData: pageData,
+		Note:     rendered,
+		Date:     friendlyDate(note),
+	})
 	if err != nil {
 		slog.Error("Failed to render note template", "error", err, "path", r.URL.Path)
 	}
