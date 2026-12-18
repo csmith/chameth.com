@@ -5,7 +5,7 @@
     <form method="POST" action="/notes">
         <label>
             Text:
-            <textarea name="text" required>{{.Text}}</textarea>
+            <textarea class="note-text" name="text" required>{{.Text}}</textarea>
         </label>
         <p>Published immediately, and posted to Bluesky. Up to 300 characters.</p>
         <input type="submit" value="Post"/>
