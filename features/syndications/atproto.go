@@ -28,6 +28,13 @@ var (
 	pdsUrl   = flag.String("atproto-pds-url", "", "Base URL for the ATProto PDS to store records on")
 	handle   = flag.String("atproto-handle", "", "Handle for the account on the ATProto PDS")
 	password = flag.String("atproto-password", "", "App-specific password for the account on the ATProto PDS")
+
+	notesHandle   = flag.String("notes-atproto-handle", "", "Handle for the notes account on the ATProto PDS")
+	notesPassword = flag.String(
+		"notes-atproto-password",
+		"",
+		"App-specific password for the notes account on the ATProto PDS",
+	)
 )
 
 const (
@@ -316,11 +323,15 @@ func postDetails(ctx context.Context, client *atproto.Client, path string) (*pos
 }
 
 func newClient(ctx context.Context) (*atproto.Client, error) {
+	return login(ctx, *handle, *password)
+}
+
+func login(ctx context.Context, handle, password string) (*atproto.Client, error) {
 	if *pdsUrl == "" {
 		return nil, errors.New("atproto PDS server not configured")
 	}
 
-	return atproto.Login(ctx, *pdsUrl, *handle, *password)
+	return atproto.Login(ctx, *pdsUrl, handle, password)
 }
 
 // pdsError wraps an error from the PDS, marking it non-retryable if the PDS

@@ -21,8 +21,14 @@ const (
 
 // SyndicateNote starts posting a note to Bluesky. The Bluesky post's record
 // key is derived from the note, so starting it again never duplicates the
-// post.
+// post. Without a notes account configured it does nothing, leaving the note
+// for SyndicateAllNotes to pick up once one is.
 func SyndicateNote(ctx context.Context, tc client.Client, id int, path string, createdAt time.Time) error {
+	if !notesAccountConfigured() {
+		slog.Warn("Not syndicating note: no notes account configured", "path", path)
+		return nil
+	}
+
 	args := syndicateNoteArgs{
 		Path:      path,
 		RecordKey: recordKey(createdAt, id),
@@ -109,7 +115,10 @@ func noteBlueskyActivity(ctx context.Context, path, recordKey string) (string, e
 		return "", fmt.Errorf("failed to get note: %w", err)
 	}
 
-	client, err := newClient(ctx)
+	if !notesAccountConfigured() {
+		return "", sdktemporal.NewNonRetryableApplicationError("no notes account configured", "NotConfigured", nil)
+	}
+	client, err := login(ctx, *notesHandle, *notesPassword)
 	if err != nil {
 		return "", pdsError(err, "failed to log in to PDS")
 	}
@@ -123,7 +132,11 @@ func noteBlueskyActivity(ctx context.Context, path, recordKey string) (string, e
 		return "", pdsError(err, "failed to put Bluesky post")
 	}
 
-	publicURL := blueskyPostURL(*handle, recordKey)
+	publicURL := blueskyPostURL(*notesHandle, recordKey)
 	slog.Info("Syndicated note to Bluesky", "path", note.Path, "url", publicURL)
 	return publicURL, nil
+}
+
+func notesAccountConfigured() bool {
+	return *notesHandle != "" && *notesPassword != ""
 }
