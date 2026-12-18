@@ -152,6 +152,15 @@ cookie.
   should be defined inline within that function, not as
   package-level types.
 
+### Public-facing wording
+
+The site's prose is written by Chris, in his own voice. Do NOT write
+any public-facing wording yourself: no introductions, descriptions,
+or explanatory paragraphs, even optional ones. Stick to functional
+labels (headings, link text, dates) and reuse existing ones where
+possible. If a feature needs more wording than that, leave it out
+and ask Chris for it.
+
 ### Database
 
 - ID fields in database tables should always be
