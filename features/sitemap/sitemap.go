@@ -33,6 +33,7 @@ type SiteMapData struct {
 	Poems     []parenttemplates.ContentDetails
 	Posts     []parenttemplates.ContentDetails
 	Snippets  []parenttemplates.ContentDetails
+	Notes     []parenttemplates.ContentDetails
 	Films     []parenttemplates.ContentDetails
 	FilmLists []parenttemplates.ContentDetails
 	Pages     []SiteMapPageDetails

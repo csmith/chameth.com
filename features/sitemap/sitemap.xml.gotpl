@@ -39,6 +39,12 @@
     </url>
 
     <url>
+        <loc>{{ .SiteURL }}/notes/feed.xml</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.25</priority>
+    </url>
+
+    <url>
         <loc>{{ .SiteURL }}/films/reviews/feed.xml</loc>
         <changefreq>weekly</changefreq>
         <priority>0.25</priority>
@@ -66,6 +72,15 @@
             <loc>{{ $.SiteURL }}{{ .Path }}</loc>
             <changefreq>never</changefreq>
             <priority>0.4</priority>
+            <lastmod>{{ .Date.Iso }}</lastmod>
+        </url>
+    {{- end }}
+
+    {{ range .Notes -}}
+        <url>
+            <loc>{{ $.SiteURL }}{{ .Path }}</loc>
+            <changefreq>never</changefreq>
+            <priority>0.2</priority>
             <lastmod>{{ .Date.Iso }}</lastmod>
         </url>
     {{- end }}

@@ -35,6 +35,7 @@
         <li><a href="/index.xml">All posts</a></li>
         <li><a href="/short.xml">Short format posts</a></li>
         <li><a href="/long.xml">Long format posts</a></li>
+        <li><a href="/notes/feed.xml">Notes</a></li>
         <li><a href="/poems/feed.xml">Poems</a></li>
         <li><a href="/snippets/feed.xml">Snippets</a></li>
         <li><a href="/films/reviews/feed.xml">Film reviews</a></li>
@@ -71,6 +72,14 @@
             <li><a href="{{ .Path }}">{{ .Title }}</a>
                 <time datetime="{{ .Date.Iso }}">{{ .Date.Friendly }}</time>
             </li>
+        {{ end -}}
+    </ul>
+
+    <h3>Notes</h3>
+
+    <ul class="sitemap">
+        {{- range .Notes }}
+            <li><a href="{{ .Path }}">{{ .Title }}</a></li>
         {{ end -}}
     </ul>
 

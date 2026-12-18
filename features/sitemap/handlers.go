@@ -10,6 +10,7 @@ import (
 
 	"chameth.com/chameth.com/content"
 	"chameth.com/chameth.com/features/films"
+	"chameth.com/chameth.com/features/notes"
 	"chameth.com/chameth.com/features/pages"
 	"chameth.com/chameth.com/features/poems"
 	"chameth.com/chameth.com/features/posts"
@@ -24,6 +25,11 @@ func buildSiteMapData(ctx context.Context, pageData templates.PageData) (SiteMap
 	}
 
 	snippetDetails, err := snippets.SitemapEntries(ctx)
+	if err != nil {
+		return SiteMapData{}, err
+	}
+
+	noteDetails, err := notes.SitemapEntries(ctx)
 	if err != nil {
 		return SiteMapData{}, err
 	}
@@ -108,6 +114,7 @@ func buildSiteMapData(ctx context.Context, pageData templates.PageData) (SiteMap
 	pageDetails = append(
 		pageDetails,
 		SiteMapPageDetails{Title: "Posts", Path: "/posts/", Frequency: "daily", Priority: "0.2"},
+		SiteMapPageDetails{Title: "Notes", Path: "/notes/", Frequency: "daily", Priority: "0.2"},
 		SiteMapPageDetails{Title: "3D Prints", Path: "/prints/", Frequency: "monthly", Priority: "0.2"},
 		SiteMapPageDetails{Title: "Projects", Path: "/projects/", Frequency: "monthly", Priority: "0.5"},
 		SiteMapPageDetails{Title: "Sitemap", Path: "/sitemap/", Frequency: "daily", Priority: "0.2", CurrentPage: true},
@@ -136,6 +143,7 @@ func buildSiteMapData(ctx context.Context, pageData templates.PageData) (SiteMap
 		Posts:     postDetails,
 		Poems:     poemDetails,
 		Snippets:  snippetDetails,
+		Notes:     noteDetails,
 		Films:     filmDetails,
 		FilmLists: filmListDetails,
 		Pages:     pageDetails,
@@ -211,6 +219,7 @@ func buildPageTree(ctx context.Context) ([]*SiteMapPageDetails, error) {
 	tree = append(
 		tree,
 		&SiteMapPageDetails{Title: "Posts", Path: "/posts/"},
+		&SiteMapPageDetails{Title: "Notes", Path: "/notes/"},
 		&SiteMapPageDetails{Title: "3D Prints", Path: "/prints/"},
 		&SiteMapPageDetails{Title: "Projects", Path: "/projects/"},
 		&SiteMapPageDetails{Title: "Sitemap", Path: "/sitemap/", CurrentPage: true},
