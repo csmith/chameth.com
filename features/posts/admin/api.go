@@ -37,6 +37,13 @@ POST /api/posts
     201 with {"id": ..., "edit_url": "..."}, the draft's edit page.
 
 Posts can't be updated, published or deleted through the API.
+
+POST /api/notes
+    Publishes a note immediately from a JSON body:
+        {"text": "..."}
+    text is required, and must fit in a Bluesky post (300 characters). Responds
+    201 with {"id": ...}; the note is then posted to Bluesky in the background.
+    Invalid text gets a 400 with the reason as plain text.
 `
 
 func registerAPIRoutes(rm *routing.Manager) {

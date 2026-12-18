@@ -54,12 +54,20 @@ func RegisterGoroutine(ctx context.Context, tc client.Client) func() {
 				w.RegisterActivityWithOptions(documentActivity, activity.RegisterOptions{Name: documentActivityName})
 				w.RegisterActivityWithOptions(blueskyActivity, activity.RegisterOptions{Name: blueskyActivityName})
 				w.RegisterActivityWithOptions(storeActivity, activity.RegisterOptions{Name: storeActivityName})
+				w.RegisterWorkflowWithOptions(syndicateNoteWorkflow, workflow.RegisterOptions{Name: noteWorkflowName})
+				w.RegisterActivityWithOptions(
+					noteBlueskyActivity,
+					activity.RegisterOptions{Name: noteBlueskyActivityName},
+				)
 				return w
 			},
 			xtemporal.WithWorkerLogger(slog.With("task_queue", taskQueue)),
 			xtemporal.WithOnStart(func() {
 				if err := SyndicateAllPosts(ctx, tc); err != nil {
 					slog.Error("Failed to start post syndication", "error", err)
+				}
+				if err := SyndicateAllNotes(ctx, tc); err != nil {
+					slog.Error("Failed to start note syndication", "error", err)
 				}
 			}),
 		)

@@ -1,0 +1,10 @@
+{{/* gotype: chameth.com/chameth.com/features/notes/templates.NotePageData*/}}
+{{define "content"}}
+    <h2><a href="/notes/">Notes</a></h2>
+
+    <div class="notes">
+        {{.Note}}
+    </div>
+
+    {{call .Component "syndication"}}
+{{end}}

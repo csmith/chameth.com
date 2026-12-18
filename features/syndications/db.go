@@ -189,3 +189,14 @@ func getUnsyndicatedAtProtoPosts(ctx context.Context) ([]unsyndicatedPost, error
 	`,
 	)
 }
+
+func getUnsyndicatedNotes(ctx context.Context) ([]unsyndicatedPost, error) {
+	return db.Select[unsyndicatedPost](ctx,
+		`
+		SELECT id, path, created_at AS date
+		FROM notes
+		WHERE path NOT IN (SELECT path FROM syndications WHERE name = 'Bluesky')
+		ORDER BY created_at
+	`,
+	)
+}

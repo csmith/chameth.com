@@ -1,0 +1,7 @@
+{{/* gotype: chameth.com/chameth.com/features/notes/templates.NoteData*/}}
+<article class="note h-entry">
+    <div class="e-content p-name">{{.Content}}</div>
+    <p class="date">
+        <a class="u-url plain-link" href="{{.Path}}"><time class="dt-published" datetime="{{.Iso}}">{{.Friendly}}</time></a>
+    </p>
+</article>

@@ -38,6 +38,8 @@ import (
 	featuresMusicTopartists "chameth.com/chameth.com/features/music/topartists"
 	featuresNod "chameth.com/chameth.com/features/nod"
 	featuresNodForm "chameth.com/chameth.com/features/nod/form"
+	featuresNotes "chameth.com/chameth.com/features/notes"
+	featuresNotesAdmin "chameth.com/chameth.com/features/notes/admin"
 	featuresPages "chameth.com/chameth.com/features/pages"
 	featuresPagesAdmin "chameth.com/chameth.com/features/pages/admin"
 	featuresPastes "chameth.com/chameth.com/features/pastes"
@@ -113,6 +115,7 @@ func (s *site) registerShortcodes() {
 	featuresMusicTopalbums.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresMusicTopartists.RegisterShortcodes(s.Shortcodes, s.Tailscale)
 	featuresNodForm.RegisterShortcodes(s.Shortcodes)
+	featuresNotes.RegisterShortcodes(s.Shortcodes)
 	featuresPostsLink.RegisterShortcodes(s.Shortcodes)
 	featuresPostsRecent.RegisterShortcodes(s.Shortcodes)
 	featuresQuotes.RegisterShortcodes(s.Shortcodes)
@@ -146,6 +149,8 @@ func (s *site) registerRoutes() {
 	featuresGoimportsAdmin.RegisterRoutes(s.Routes)
 	featuresMediaAdmin.RegisterRoutes(s.Routes)
 	featuresNod.RegisterRoutes(s.Routes, s.Temporal)
+	featuresNotes.RegisterRoutes(s.Routes)
+	featuresNotesAdmin.RegisterRoutes(s.Routes, s.Temporal)
 	featuresPagesAdmin.RegisterRoutes(s.Routes)
 	featuresPastesAdmin.RegisterRoutes(s.Routes)
 	featuresPoemsAdmin.RegisterRoutes(s.Routes)
@@ -179,6 +184,7 @@ func (s *site) registerContentTypes() {
 	featuresFilms.RegisterContentTypes(s.Routes, s.Shortcodes)
 	featuresGoimports.RegisterContentTypes(s.Routes)
 	featuresMedia.RegisterContentTypes(s.Routes)
+	featuresNotes.RegisterContentTypes(s.Routes)
 	featuresPages.RegisterContentTypes(s.Routes)
 	featuresPastes.RegisterContentTypes(s.Routes)
 	featuresPoems.RegisterContentTypes(s.Routes)

@@ -13,6 +13,7 @@ import (
 	"chameth.com/chameth.com/content/markdown"
 	"chameth.com/chameth.com/features/films/recent"
 	"chameth.com/chameth.com/features/metrics"
+	"chameth.com/chameth.com/features/notes"
 	"chameth.com/chameth.com/features/poems"
 	"chameth.com/chameth.com/features/posts"
 	"chameth.com/chameth.com/features/shortcodes"
@@ -143,6 +144,62 @@ func handleSnippets(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error("Failed to render atom feed", "error", err)
 	}
+}
+
+func handleNotes(w http.ResponseWriter, r *http.Request) {
+	slog.Debug("Serving feed", "type", "notes", "useragent", r.UserAgent())
+	metrics.RecordFeedRequest("notes", r.UserAgent())
+
+	recentNotes, err := notes.GetRecentNotes(r.Context(), 20)
+	if err != nil {
+		slog.Error("Failed to get recent notes for feed", "error", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	var feedItems []FeedItem
+	for _, note := range recentNotes {
+		feedItems = append(
+			feedItems,
+			FeedItem{
+				Title:   noteTitle(note.Text),
+				Link:    templates.SiteURL() + note.Path,
+				Updated: note.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),
+				Content: string(notes.Render(note.Text)),
+			},
+		)
+	}
+
+	var lastUpdated string
+	if len(recentNotes) > 0 {
+		lastUpdated = recentNotes[0].CreatedAt.UTC().Format("2006-01-02T15:04:05Z")
+	}
+
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	err = renderAtom(
+		w,
+		AtomData{
+			FeedTitle:       "Chameth.com - notes",
+			FeedSelfLink:    templates.SiteURL() + "/notes/feed.xml",
+			FeedLastUpdated: lastUpdated,
+			FeedItems:       feedItems,
+		},
+	)
+	if err != nil {
+		slog.Error("Failed to render atom feed", "error", err)
+	}
+}
+
+// noteTitle gives a title for a note, which doesn't have one of its own: its
+// first line, shortened if needed.
+func noteTitle(text string) string {
+	const maxLength = 60
+	title, _, _ := strings.Cut(text, "\n")
+	if runes := []rune(title); len(runes) > maxLength {
+		title = strings.TrimSpace(string(runes[:maxLength])) + "…"
+	}
+	return title
 }
 
 func handleFilmReviews(mgr *shortcodes.Manager) http.HandlerFunc {

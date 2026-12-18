@@ -1,0 +1,25 @@
+.notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--smedium-space);
+    max-width: 70ch;
+}
+
+.note {
+    background-color: var(--background-alt-colour);
+    border-left: 3px solid var(--accent-colour);
+    border-radius: var(--border-radius);
+    padding: var(--smedium-space);
+
+    .e-content {
+        overflow-wrap: anywhere;
+
+        p {
+            margin: 0 0 var(--small-space) 0;
+        }
+    }
+
+    .date {
+        margin: 0;
+    }
+}

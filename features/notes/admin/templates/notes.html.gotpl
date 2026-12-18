@@ -1,0 +1,33 @@
+{{/* gotype: chameth.com/chameth.com/features/notes/admin/templates.NotesData */}}
+{{define "content"}}
+    <h2>Post a note</h2>
+    {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+    <form method="POST" action="/notes">
+        <label>
+            Text:
+            <textarea name="text" required>{{.Text}}</textarea>
+        </label>
+        <p>Published immediately, and posted to Bluesky. Up to 300 characters.</p>
+        <input type="submit" value="Post"/>
+    </form>
+
+    <h2>Notes</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Posted</th>
+                <th>Text</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Notes}}
+            <tr>
+                <td><a href="{{siteURL}}{{.Path}}">{{.ID}}</a></td>
+                <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                <td>{{.Text}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+{{end}}

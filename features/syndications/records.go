@@ -23,6 +23,7 @@ type blueskyPost struct {
 	Languages []string              `json:"langs"`
 	CreatedAt time.Time             `json:"createdAt"`
 	Embed     *blueskyExternalEmbed `json:"embed,omitempty"`
+	Facets    []blueskyFacet        `json:"facets,omitempty"`
 }
 
 func newBlueskyPost(text string, languages []string, createdAt time.Time, embed *blueskyExternalEmbed) *blueskyPost {
@@ -33,6 +34,31 @@ func newBlueskyPost(text string, languages []string, createdAt time.Time, embed 
 		CreatedAt: createdAt,
 		Embed:     embed,
 	}
+}
+
+type blueskyFacet struct {
+	Index struct {
+		ByteStart int `json:"byteStart"`
+		ByteEnd   int `json:"byteEnd"`
+	} `json:"index"`
+	Features []blueskyFacetLink `json:"features"`
+}
+
+type blueskyFacetLink struct {
+	Type string `json:"$type"`
+	URI  string `json:"uri"`
+}
+
+// newBlueskyLinkFacet marks text[start:end] of a post, in bytes, as a link.
+func newBlueskyLinkFacet(start, end int, uri string) blueskyFacet {
+	facet := blueskyFacet{
+		Features: []blueskyFacetLink{
+			{Type: "app.bsky.richtext.facet#link", URI: uri},
+		},
+	}
+	facet.Index.ByteStart = start
+	facet.Index.ByteEnd = end
+	return facet
 }
 
 type blueskyExternalEmbed struct {
