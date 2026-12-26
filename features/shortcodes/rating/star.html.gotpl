@@ -1,1 +1,2 @@
-<img src="/stars.png" width="28" height="28" alt="Star sticker" class="star-sticker" />{{/* no trailing whitespace */ -}}
+{{/* gotype: chameth.com/chameth.com/features/shortcodes/rating.Star*/ -}}
+<img src="/stars.png" width="28" height="28" alt="{{.Alt}}"{{with .Title}} title="{{.}}"{{end}} class="star {{.Kind}}" />{{/* no trailing whitespace */ -}}

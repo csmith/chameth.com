@@ -1,34 +1,28 @@
-.star-rating {
-    vertical-align: middle;
+/* stars.png holds, in order: flat full, shaded full, half, and empty stars. Positions are fractions so they hold at any size. */
+.star {
+    object-fit: cover;
+    rotate: random(0deg, 360deg);
 
-    /* stars.png holds, in order: flat full, shaded full, half, and empty stars. Positions are fractions so they hold at any size. */
-    img {
-        object-fit: cover;
-        rotate: random(0deg, 360deg);
+    &.full {
+        object-position: 0 0;
+        /* Show the flat star two times in three. */
+        object-position: calc(round(down, random(0, 1.5), 1) * 100% / 3) 0;
+    }
 
-        &.full {
-            object-position: 0 0;
-            /* Show the flat star two times in three. */
-            object-position: calc(round(down, random(0, 1.5), 1) * 100% / 3) 0;
-        }
+    &.half {
+        object-position: calc(200% / 3) 0;
+        rotate: random(-15deg, 15deg);
+    }
 
-        &.half {
-            object-position: calc(200% / 3) 0;
-            rotate: random(-15deg, 15deg);
-        }
-
-        &.empty {
-            object-position: 100% 0;
-        }
-
-        &:not(:first-child) {
-            margin-left: -3px;
-        }
+    &.empty {
+        object-position: 100% 0;
     }
 }
 
-.star-sticker {
-    object-fit: cover;
-    /* The shaded full star in stars.png. */
-    object-position: calc(100% / 3) 0;
+.star-rating {
+    vertical-align: middle;
+
+    .star:not(:first-child) {
+        margin-left: -3px;
+    }
 }

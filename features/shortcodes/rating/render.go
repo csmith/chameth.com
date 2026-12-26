@@ -30,18 +30,26 @@ func RenderFromText(args []string, _ *shortcodes.Context) (string, error) {
 }
 
 func Render(rating int) (string, error) {
-	return renderTemplate(
-		"rating.html.gotpl",
-		Data{
-			FilledStars: rating / 2,
-			HalfStar:    rating%2 == 1,
-			EmptyStars:  5 - ((rating + 1) / 2),
-		},
-	)
+	var stars []Star
+	for range rating / 2 {
+		stars = append(stars, Star{Kind: "full", Alt: "Full star"})
+	}
+	if rating%2 == 1 {
+		stars = append(stars, Star{Kind: "half", Alt: "Half star"})
+	}
+	for len(stars) < 5 {
+		stars = append(stars, Star{Kind: "empty", Alt: "Empty star"})
+	}
+
+	return renderTemplate("rating.html.gotpl", Data{Stars: stars})
 }
 
-func RenderStar(_ []string, _ *shortcodes.Context) (string, error) {
-	return renderTemplate("star.html.gotpl", nil)
+func RenderStar(args []string, _ *shortcodes.Context) (string, error) {
+	star := Star{Kind: "full", Alt: "Star sticker"}
+	if len(args) > 0 {
+		star.Title = args[0]
+	}
+	return renderTemplate("star.html.gotpl", star)
 }
 
 func renderTemplate(name string, data any) (string, error) {
