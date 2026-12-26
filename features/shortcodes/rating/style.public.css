@@ -26,3 +26,9 @@
         }
     }
 }
+
+.star-sticker {
+    object-fit: cover;
+    /* The shaded full star in stars.png. */
+    object-position: calc(100% / 3) 0;
+}

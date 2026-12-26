@@ -12,6 +12,7 @@ var starImages embed.FS
 
 func RegisterShortcodes(mgr *shortcodes.Manager) {
 	mgr.Register("rating", RenderFromText)
+	mgr.Register("star", RenderStar)
 }
 
 func RegisterAssets(mgr *assets.Manager) {
