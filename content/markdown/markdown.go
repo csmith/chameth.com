@@ -6,10 +6,10 @@ import (
 	"html/template"
 
 	"chameth.com/cfm"
-	"github.com/alecthomas/chroma/v2"
-	chromahtml "github.com/alecthomas/chroma/v2/formatters/html"
-	"github.com/alecthomas/chroma/v2/lexers"
-	"github.com/alecthomas/chroma/v2/styles"
+	"github.com/alecthomas/chroma/v3"
+	chromahtml "github.com/alecthomas/chroma/v3/formatters/html"
+	"github.com/alecthomas/chroma/v3/lexers"
+	"github.com/alecthomas/chroma/v3/styles"
 )
 
 var md = cfm.Renderer{Highlight: highlight}
@@ -32,7 +32,7 @@ func highlight(code, language string) (string, error) {
 	if lexer == nil {
 		return "", errors.New("no lexer for language " + language)
 	}
-	iterator, err := chroma.Coalesce(lexer).Tokenise(nil, code)
+	iterator, err := chroma.Coalesce(lexer).Tokenise(code)
 	if err != nil {
 		return "", err
 	}
