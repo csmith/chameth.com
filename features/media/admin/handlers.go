@@ -3,6 +3,8 @@ package admin
 import (
 	"bytes"
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"image"
 	_ "image/jpeg"
@@ -72,14 +74,8 @@ func APIUploadMediaHandler() func(http.ResponseWriter, *http.Request) {
 // storeUploadedFiles stores the request's "files" parts as media, writing an
 // error response and returning false if that fails.
 func storeUploadedFiles(w http.ResponseWriter, r *http.Request) bool {
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
-		http.Error(w, "Failed to parse form", http.StatusBadRequest)
-		return false
-	}
-
-	files := r.MultipartForm.File["files"]
-	if len(files) == 0 {
-		http.Error(w, "No files uploaded", http.StatusBadRequest)
+	files, ok := uploadedFiles(w, r)
+	if !ok {
 		return false
 	}
 
@@ -95,6 +91,22 @@ func storeUploadedFiles(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	return true
+}
+
+// uploadedFiles returns the request's "files" parts, writing an error response
+// and returning false if there are none.
+func uploadedFiles(w http.ResponseWriter, r *http.Request) ([]*multipart.FileHeader, bool) {
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		http.Error(w, "Failed to parse form", http.StatusBadRequest)
+		return nil, false
+	}
+
+	files := r.MultipartForm.File["files"]
+	if len(files) == 0 {
+		http.Error(w, "No files uploaded", http.StatusBadRequest)
+		return nil, false
+	}
+	return files, true
 }
 
 type fileInfo struct {
@@ -181,13 +193,7 @@ func processMediaGroup(ctx context.Context, files []fileInfo) error {
 }
 
 func getImageDimensions(fileHeader *multipart.FileHeader) (int, int, error) {
-	file, err := fileHeader.Open()
-	if err != nil {
-		return 0, 0, err
-	}
-	defer file.Close()
-
-	data, err := io.ReadAll(file)
+	data, err := readUploadedFile(fileHeader)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -205,13 +211,7 @@ func createMediaFromFile(
 	fileHeader *multipart.FileHeader,
 	width, height, parentMediaID *int,
 ) (int, error) {
-	file, err := fileHeader.Open()
-	if err != nil {
-		return 0, err
-	}
-	defer file.Close()
-
-	data, err := io.ReadAll(file)
+	data, err := readUploadedFile(fileHeader)
 	if err != nil {
 		return 0, err
 	}
@@ -331,6 +331,145 @@ func ReplaceMediaHandler() func(http.ResponseWriter, *http.Request) {
 
 		http.Redirect(w, r, "/media", http.StatusSeeOther)
 	}
+}
+
+func APIReplaceMediaGroupHandler() func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil {
+			http.Error(w, "Invalid media ID", http.StatusBadRequest)
+			return
+		}
+
+		original, err := media.GetMediaByID(r.Context(), id)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.Error(w, "Media not found", http.StatusNotFound)
+			return
+		} else if err != nil {
+			slog.Error("Failed to get media to replace", "id", id, "error", err)
+			http.Error(w, "Failed to retrieve media", http.StatusInternalServerError)
+			return
+		}
+		if original.ParentMediaID != nil {
+			http.Error(
+				w,
+				fmt.Sprintf("Media %d is a variant; replace its original, %d, instead", id, *original.ParentMediaID),
+				http.StatusBadRequest,
+			)
+			return
+		}
+
+		variants, err := media.GetMediaVariants(r.Context(), id)
+		if err != nil {
+			slog.Error("Failed to get media variants to replace", "id", id, "error", err)
+			http.Error(w, "Failed to retrieve media variants", http.StatusInternalServerError)
+			return
+		}
+
+		files, ok := uploadedFiles(w, r)
+		if !ok {
+			return
+		}
+
+		filesByType, err := readImageGroup(files)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		replacements, err := matchReplacements(
+			append([]media.MediaMetadata{original.MediaMetadata}, variants...),
+			filesByType,
+		)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		config, _, err := image.DecodeConfig(bytes.NewReader(filesByType[original.ContentType]))
+		if err != nil {
+			http.Error(w, fmt.Sprintf("Failed to read the original's dimensions: %v", err), http.StatusBadRequest)
+			return
+		}
+
+		if err := media.ReplaceMediaData(r.Context(), replacements, config.Width, config.Height); err != nil {
+			slog.Error("Failed to replace media group", "id", id, "error", err)
+			http.Error(w, "Failed to replace media", http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+// readImageGroup reads the files of a single image group, keyed by the content
+// type detected from their data.
+func readImageGroup(files []*multipart.FileHeader) (map[string][]byte, error) {
+	group := make(map[string][]byte, len(files))
+	for _, header := range files {
+		data, err := readUploadedFile(header)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read %q: %w", header.Filename, err)
+		}
+
+		contentType := detectImageType(data)
+		if contentType == "" {
+			return nil, fmt.Errorf("%q is not a png, jpeg, webp or avif image", header.Filename)
+		}
+		if _, exists := group[contentType]; exists {
+			return nil, fmt.Errorf("more than one %s file uploaded", contentType)
+		}
+		group[contentType] = data
+	}
+	return group, nil
+}
+
+// matchReplacements pairs each existing item with the uploaded file of the same
+// type. Both sides must match completely, so that no item is left with its old
+// content and no file is ignored.
+func matchReplacements(
+	existing []media.MediaMetadata,
+	filesByType map[string][]byte,
+) ([]media.MediaReplacement, error) {
+	replacements := make([]media.MediaReplacement, 0, len(existing))
+	existingTypes := make(map[string]bool, len(existing))
+	for _, m := range existing {
+		data, ok := filesByType[m.ContentType]
+		if !ok {
+			return nil, fmt.Errorf("no %s file uploaded to replace media %d", m.ContentType, m.ID)
+		}
+		existingTypes[m.ContentType] = true
+		replacements = append(replacements, media.MediaReplacement{ID: m.ID, Data: data})
+	}
+
+	for contentType := range filesByType {
+		if !existingTypes[contentType] {
+			return nil, fmt.Errorf("the existing image has no %s file to replace", contentType)
+		}
+	}
+	return replacements, nil
+}
+
+func detectImageType(data []byte) string {
+	if len(data) >= 12 && string(data[4:12]) == "ftypavif" {
+		return "image/avif"
+	}
+	switch contentType := http.DetectContentType(data); contentType {
+	case "image/png", "image/jpeg", "image/webp":
+		return contentType
+	default:
+		return ""
+	}
+}
+
+func readUploadedFile(header *multipart.FileHeader) ([]byte, error) {
+	file, err := header.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	return io.ReadAll(file)
 }
 
 func DeleteMediaHandler() func(http.ResponseWriter, *http.Request) {

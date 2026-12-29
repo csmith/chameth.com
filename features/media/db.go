@@ -210,6 +210,31 @@ func UpdateMedia(
 	return err
 }
 
+// ReplaceMediaData replaces the content of several media items in a single
+// transaction, giving them all the same dimensions.
+func ReplaceMediaData(ctx context.Context, replacements []MediaReplacement, width, height int) error {
+	tx, err := db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	for _, r := range replacements {
+		if _, err := tx.ExecContext(ctx,
+			`
+			UPDATE media SET data = $1, width = $2, height = $3 WHERE id = $4
+		`,
+			r.Data,
+			width,
+			height,
+			r.ID,
+		); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 func GetAllMedia(ctx context.Context) ([]MediaMetadata, error) {
 	return db.Select[MediaMetadata](ctx,
 		`

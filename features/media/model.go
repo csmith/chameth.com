@@ -14,6 +14,11 @@ type Media struct {
 	Data []byte `db:"data"`
 }
 
+type MediaReplacement struct {
+	ID   int
+	Data []byte
+}
+
 type MediaRelation struct {
 	Path        string  `db:"path"`
 	MediaID     int     `db:"media_id"`

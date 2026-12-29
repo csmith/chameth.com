@@ -51,6 +51,14 @@ POST /api/media/upload
     only by extension are grouped, with the png or jpeg as the original and
     the rest as its variants. Responds 204 with no body. Errors have the
     reason as plain text; files stored before an error are kept.
+
+POST /api/media/{id}/replace
+    Replaces the content of an existing image and its variants, keeping their
+    IDs, filenames and paths. {id} is the original's media ID. Takes "files"
+    parts as for upload, for one image. Files are matched to the existing ones
+    by format, detected from their data, so there must be exactly one for each
+    format the image already has. Responds 204 with no body. Errors have the
+    reason as plain text, and leave everything unchanged.
 `
 
 func registerAPIRoutes(rm *routing.Manager) {
