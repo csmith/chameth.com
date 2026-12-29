@@ -44,6 +44,13 @@ POST /api/notes
     text is required, and must fit in a Bluesky post (300 characters). Responds
     201 with {"id": ...}; the note is then posted to Bluesky in the background.
     Invalid text gets a 400 with the reason as plain text.
+
+POST /api/media/upload
+    Stores media from a multipart/form-data body with one or more "files"
+    parts, each with a filename and Content-Type. Files whose names differ
+    only by extension are grouped, with the png or jpeg as the original and
+    the rest as its variants. Responds 204 with no body. Errors have the
+    reason as plain text; files stored before an error are kept.
 `
 
 func registerAPIRoutes(rm *routing.Manager) {

@@ -7,6 +7,7 @@ import (
 func RegisterRoutes(rm *routing.Manager) {
 	rm.Admin.HandleFunc("GET /media", MediaHandler())
 	rm.Admin.HandleFunc("POST /media/upload", UploadMediaHandler())
+	rm.Admin.HandleFunc("POST /api/media/upload", APIUploadMediaHandler())
 	rm.Admin.HandleFunc("GET /media/view/{id}", ViewMediaHandler())
 	rm.Admin.HandleFunc("GET /media/edit/{id}", EditMediaHandler())
 	rm.Admin.HandleFunc("POST /media/edit/{id}", ReplaceMediaHandler())

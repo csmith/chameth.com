@@ -55,29 +55,46 @@ func MediaHandler() func(http.ResponseWriter, *http.Request) {
 
 func UploadMediaHandler() func(http.ResponseWriter, *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if err := r.ParseMultipartForm(32 << 20); err != nil {
-			http.Error(w, "Failed to parse form", http.StatusBadRequest)
-			return
+		if storeUploadedFiles(w, r) {
+			http.Redirect(w, r, "/media", http.StatusSeeOther)
 		}
-
-		files := r.MultipartForm.File["files"]
-		if len(files) == 0 {
-			http.Error(w, "No files uploaded", http.StatusBadRequest)
-			return
-		}
-
-		fileGroups := groupFilesByBaseName(files)
-
-		for baseName, group := range fileGroups {
-			if err := processMediaGroup(r.Context(), group); err != nil {
-				slog.Error("Failed to process media group", "baseName", baseName, "error", err)
-				http.Error(w, "Failed to process uploaded files", http.StatusInternalServerError)
-				return
-			}
-		}
-
-		http.Redirect(w, r, "/media", http.StatusSeeOther)
 	}
+}
+
+func APIUploadMediaHandler() func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if storeUploadedFiles(w, r) {
+			w.WriteHeader(http.StatusNoContent)
+		}
+	}
+}
+
+// storeUploadedFiles stores the request's "files" parts as media, writing an
+// error response and returning false if that fails.
+func storeUploadedFiles(w http.ResponseWriter, r *http.Request) bool {
+	if err := r.ParseMultipartForm(32 << 20); err != nil {
+		http.Error(w, "Failed to parse form", http.StatusBadRequest)
+		return false
+	}
+
+	files := r.MultipartForm.File["files"]
+	if len(files) == 0 {
+		http.Error(w, "No files uploaded", http.StatusBadRequest)
+		return false
+	}
+
+	for baseName, group := range groupFilesByBaseName(files) {
+		if err := processMediaGroup(r.Context(), group); err != nil {
+			slog.Error("Failed to process media group", "baseName", baseName, "error", err)
+			http.Error(
+				w,
+				fmt.Sprintf("Failed to store uploaded files for %q", baseName),
+				http.StatusInternalServerError,
+			)
+			return false
+		}
+	}
+	return true
 }
 
 type fileInfo struct {
