@@ -34,6 +34,20 @@ type EditMediaData struct {
 	Width            *int
 	Height           *int
 	ContentType      string
+	Variants         []MediaVariantItem
+	Usages           []MediaUsageItem
+}
+
+type MediaVariantItem struct {
+	ID               int
+	OriginalFilename string
+}
+
+type MediaUsageItem struct {
+	Path       string
+	EntityType string
+	EntityID   int
+	Role       string
 }
 
 type EditMediaRelationsData struct {

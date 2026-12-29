@@ -29,5 +29,39 @@
         <button type="submit">Replace</button>
     </form>
 
+    <h3>Used by</h3>
+    {{if .Usages}}
+    <table class="edit-media-usages">
+        <thead>
+            <tr><th>Entity</th><th>Role</th><th>Path</th></tr>
+        </thead>
+        <tbody>
+            {{range .Usages}}
+            <tr>
+                <td>{{.EntityType}} {{.EntityID}}</td>
+                <td>{{if .Role}}{{.Role}}{{else}}&mdash;{{end}}</td>
+                <td><a href="{{siteURL}}{{.Path}}"><code>{{.Path}}</code></a></td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <p>Not used anywhere</p>
+    {{end}}
+
+    {{if .Variants}}
+    <h3>Variants</h3>
+    <ul>
+        {{range .Variants}}
+        <li><a href="/media/edit/{{.ID}}">{{.OriginalFilename}}</a></li>
+        {{end}}
+    </ul>
+    {{end}}
+
+    <h3>Delete</h3>
+    <form action="/media/delete/{{.ID}}" method="post" onsubmit="return confirm('Delete this media{{if .Variants}} and its {{len .Variants}} variant(s){{end}}?{{if .Usages}} It will be removed from {{len .Usages}} path(s) listed under Used by.{{end}}');">
+        <button type="submit">Delete{{if .Variants}} with variants{{end}}</button>
+    </form>
+
     <p><a href="/media">&larr; Back to Media</a></p>
 {{end}}

@@ -221,7 +221,41 @@ func EditMediaHandler() func(http.ResponseWriter, *http.Request) {
 			return
 		}
 
+		variants, err := media.GetMediaVariants(r.Context(), id)
+		if err != nil {
+			slog.Error("Failed to get media variants", "id", id, "error", err)
+			http.Error(w, "Failed to retrieve media variants", http.StatusInternalServerError)
+			return
+		}
+
+		relations, err := media.GetMediaRelationsForMedia(r.Context(), id)
+		if err != nil {
+			slog.Error("Failed to get media usages", "id", id, "error", err)
+			http.Error(w, "Failed to retrieve media usages", http.StatusInternalServerError)
+			return
+		}
+
+		variantItems := make([]templates.MediaVariantItem, len(variants))
+		for i, v := range variants {
+			variantItems[i] = templates.MediaVariantItem{
+				ID:               v.ID,
+				OriginalFilename: v.OriginalFilename,
+			}
+		}
+
+		usages := make([]templates.MediaUsageItem, len(relations))
+		for i, rel := range relations {
+			usages[i] = templates.MediaUsageItem{
+				Path:       rel.Path,
+				EntityType: rel.EntityType,
+				EntityID:   rel.EntityID,
+				Role:       orEmpty(rel.Role),
+			}
+		}
+
 		data := templates.EditMediaData{
+			Variants:         variantItems,
+			Usages:           usages,
 			ID:               m.ID,
 			OriginalFilename: m.OriginalFilename,
 			ParentMediaID:    m.ParentMediaID,
@@ -275,6 +309,24 @@ func ReplaceMediaHandler() func(http.ResponseWriter, *http.Request) {
 		if err := media.UpdateMedia(r.Context(), id, contentType, header.Filename, data, width, height); err != nil {
 			slog.Error("Failed to update media", "id", id, "error", err)
 			http.Error(w, "Failed to update media", http.StatusInternalServerError)
+			return
+		}
+
+		http.Redirect(w, r, "/media", http.StatusSeeOther)
+	}
+}
+
+func DeleteMediaHandler() func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil {
+			http.Error(w, "Invalid media ID", http.StatusBadRequest)
+			return
+		}
+
+		if err := media.DeleteMedia(r.Context(), id); err != nil {
+			slog.Error("Failed to delete media", "id", id, "error", err)
+			http.Error(w, "Failed to delete media", http.StatusInternalServerError)
 			return
 		}
 

@@ -10,6 +10,7 @@ func RegisterRoutes(rm *routing.Manager) {
 	rm.Admin.HandleFunc("GET /media/view/{id}", ViewMediaHandler())
 	rm.Admin.HandleFunc("GET /media/edit/{id}", EditMediaHandler())
 	rm.Admin.HandleFunc("POST /media/edit/{id}", ReplaceMediaHandler())
+	rm.Admin.HandleFunc("POST /media/delete/{id}", DeleteMediaHandler())
 	rm.Admin.HandleFunc("GET /media-relations/edit", EditMediaRelationsHandler())
 	rm.Admin.HandleFunc("POST /media-relations/update", UpdateMediaRelationHandler())
 	rm.Admin.HandleFunc("POST /media-relations/remove", RemoveMediaRelationHandler())

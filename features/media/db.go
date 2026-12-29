@@ -43,6 +43,33 @@ func GetMediaRelationsForEntity(
 	)
 }
 
+// GetMediaRelationsForMedia returns every relation that uses the given media
+// item or one of its variants.
+func GetMediaRelationsForMedia(ctx context.Context, id int) ([]MediaRelation, error) {
+	return db.Select[MediaRelation](ctx,
+		`
+		SELECT mr.path, mr.media_id, mr.description, mr.caption, mr.role, mr.entity_type, mr.entity_id
+		FROM media_relations mr
+		JOIN media m ON mr.media_id = m.id
+		WHERE m.id = $1 OR m.parent_media_id = $1
+		ORDER BY mr.entity_type, mr.entity_id, mr.path
+	`,
+		id,
+	)
+}
+
+func GetMediaVariants(ctx context.Context, id int) ([]MediaMetadata, error) {
+	return db.Select[MediaMetadata](ctx,
+		`
+		SELECT id, content_type, original_filename, width, height, parent_media_id
+		FROM media
+		WHERE parent_media_id = $1
+		ORDER BY id
+	`,
+		id,
+	)
+}
+
 func GetAllMediaRelationsForEntityType(ctx context.Context, entityType string) ([]MediaRelation, error) {
 	return db.Select[MediaRelation](ctx,
 		`
@@ -307,7 +334,9 @@ func CreateMediaRelation(
 	return err
 }
 
+// DeleteMedia deletes a media item along with its variants. Their relations
+// are removed by the database's cascade.
 func DeleteMedia(ctx context.Context, id int) error {
-	_, err := db.Exec(ctx, "DELETE FROM media WHERE id = $1", id)
+	_, err := db.Exec(ctx, "DELETE FROM media WHERE id = $1 OR parent_media_id = $1", id)
 	return err
 }
