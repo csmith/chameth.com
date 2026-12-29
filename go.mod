@@ -110,7 +110,7 @@ require (
 	github.com/prometheus/client_golang v1.25.0
 	github.com/rivo/uniseg v0.4.7
 	github.com/stretchr/testify v1.12.1
-	go.temporal.io/api v1.64.3
+	go.temporal.io/api v1.64.4
 	go.temporal.io/sdk v1.52.0
 	golang.org/x/image v0.48.0
 	golang.org/x/net v0.64.0
