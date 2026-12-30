@@ -2,6 +2,13 @@
 <article class="note raised-box h-entry" data-title="{{.Friendly}}">
     <time class="dt-published" datetime="{{.Iso}}" hidden>{{.Friendly}}</time>
     <div class="e-content p-name">{{.Content}}</div>
+    {{- if .Images}}
+    <div class="note-images">
+        {{- range .Images}}
+        <a class="plain-link" href="{{.Path}}"><img class="u-photo" src="{{.Path}}" alt="{{.Alt}}" width="{{.Width}}" height="{{.Height}}" loading="lazy"></a>
+        {{- end}}
+    </div>
+    {{- end}}
     <footer>
         <a class="u-url" href="{{.Path}}">Permalink</a>
     </footer>

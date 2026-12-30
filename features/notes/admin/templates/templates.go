@@ -15,11 +15,17 @@ var notesTemplate = admintemplates.ParsePage(notesGotpl)
 
 type NotesData struct {
 	admintemplates.PageData
-	Notes []notes.Note
-	Text  string
-	Error string
+	Notes  []notes.Note
+	Text   string
+	Images []notes.Image
+	Error  string
 }
 
 func RenderNotes(w http.ResponseWriter, data NotesData) error {
 	return notesTemplate.Execute(w, data)
+}
+
+// RenderNoteImage renders the part of the form for a single image.
+func RenderNoteImage(w http.ResponseWriter, image notes.Image) error {
+	return notesTemplate.ExecuteTemplate(w, "note-image", image)
 }

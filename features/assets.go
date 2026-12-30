@@ -6,7 +6,7 @@ import (
 	"chameth.com/chameth.com/assets"
 )
 
-//go:embed */*.css */*/*.css */*/*.js
+//go:embed */*.css */*.js */*/*.css */*/*.js
 var assetsFS embed.FS
 
 func RegisterAssets(mgr *assets.Manager) {

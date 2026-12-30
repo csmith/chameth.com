@@ -7,7 +7,9 @@ import (
 	"log/slog"
 	"time"
 
+	"chameth.com/chameth.com/features/media"
 	"chameth.com/chameth.com/features/notes"
+	"chameth.com/x/atproto"
 	enumspb "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/client"
 	sdktemporal "go.temporal.io/sdk/temporal"
@@ -97,7 +99,7 @@ func syndicateNoteWorkflow(ctx workflow.Context, args syndicateNoteArgs) error {
 	).Get(ctx, nil)
 }
 
-// noteBlueskyActivity puts the note's text as a Bluesky post with the given
+// noteBlueskyActivity uploads the note's images and puts its text as a Bluesky post with the given
 // key, and returns its public URL. It returns an empty URL if the note already
 // has one recorded. Putting the same key again replaces the post rather than
 // adding another.
@@ -123,7 +125,16 @@ func noteBlueskyActivity(ctx context.Context, path, recordKey string) (string, e
 		return "", pdsError(err, "failed to log in to PDS")
 	}
 
-	post := newBlueskyPost(note.Text, []string{"en"}, note.CreatedAt.UTC(), nil)
+	var embed any
+	if len(note.Images) > 0 {
+		images, err := uploadNoteImages(ctx, client, note.Images)
+		if err != nil {
+			return "", err
+		}
+		embed = newBlueskyImagesEmbed(images)
+	}
+
+	post := newBlueskyPost(note.Text, []string{"en"}, note.CreatedAt.UTC(), embed)
 	for _, link := range notes.Links(note.Text) {
 		post.Facets = append(post.Facets, newBlueskyLinkFacet(link.Start, link.End, link.URL))
 	}
@@ -135,6 +146,22 @@ func noteBlueskyActivity(ctx context.Context, path, recordKey string) (string, e
 	publicURL := blueskyPostURL(*notesHandle, recordKey)
 	slog.Info("Syndicated note to Bluesky", "path", note.Path, "url", publicURL)
 	return publicURL, nil
+}
+
+func uploadNoteImages(ctx context.Context, client *atproto.Client, images []notes.Image) ([]blueskyImage, error) {
+	uploaded := make([]blueskyImage, len(images))
+	for i, img := range images {
+		m, err := media.GetMediaByID(ctx, img.MediaID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get image %d: %w", img.MediaID, err)
+		}
+		blob, err := client.UploadBlob(ctx, m.ContentType, m.Data)
+		if err != nil {
+			return nil, pdsError(err, fmt.Sprintf("failed to upload image %d to PDS", img.MediaID))
+		}
+		uploaded[i] = newBlueskyImage(blob, img.Alt, img.Width, img.Height)
+	}
+	return uploaded, nil
 }
 
 func notesAccountConfigured() bool {

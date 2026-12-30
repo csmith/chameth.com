@@ -1,3 +1,25 @@
 textarea.note-text {
     min-height: 10rem;
 }
+
+.note-images {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    .note-image {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 0.5rem 1rem;
+
+        img {
+            grid-row: span 2;
+            max-width: 100%;
+            max-height: 200px;
+        }
+
+        textarea {
+            min-height: 6rem;
+        }
+    }
+}

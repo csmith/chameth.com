@@ -1,0 +1,2 @@
+ALTER TABLE media_relations
+    ADD COLUMN position INTEGER NOT NULL DEFAULT 0;

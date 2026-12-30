@@ -114,11 +114,16 @@ func renderNoteShortcode(args []string, ctx *shortcodes.Context) (string, error)
 }
 
 func renderNote(note *Note) (template.HTML, error) {
+	images := make([]templates.NoteImage, len(note.Images))
+	for i, img := range note.Images {
+		images[i] = templates.NoteImage{Path: img.Path, Alt: img.Alt, Width: img.Width, Height: img.Height}
+	}
 	return templates.RenderNote(templates.NoteData{
 		Content:  Render(note.Text),
 		Path:     note.Path,
 		Iso:      note.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
 		Friendly: friendlyDate(note),
+		Images:   images,
 	})
 }
 

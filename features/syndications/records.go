@@ -18,15 +18,15 @@ func blueskyPostURL(handle, recordKey string) string {
 }
 
 type blueskyPost struct {
-	Type      string                `json:"$type"`
-	Text      string                `json:"text"`
-	Languages []string              `json:"langs"`
-	CreatedAt time.Time             `json:"createdAt"`
-	Embed     *blueskyExternalEmbed `json:"embed,omitempty"`
-	Facets    []blueskyFacet        `json:"facets,omitempty"`
+	Type      string         `json:"$type"`
+	Text      string         `json:"text"`
+	Languages []string       `json:"langs"`
+	CreatedAt time.Time      `json:"createdAt"`
+	Embed     any            `json:"embed,omitempty"`
+	Facets    []blueskyFacet `json:"facets,omitempty"`
 }
 
-func newBlueskyPost(text string, languages []string, createdAt time.Time, embed *blueskyExternalEmbed) *blueskyPost {
+func newBlueskyPost(text string, languages []string, createdAt time.Time, embed any) *blueskyPost {
 	return &blueskyPost{
 		Type:      blueskyPostCollection,
 		Text:      text,
@@ -86,6 +86,34 @@ func newBlueskyExternalEmbed(
 	embed.External.Description = description
 	embed.External.Thumb = thumb
 	return embed
+}
+
+type blueskyImagesEmbed struct {
+	Type   string         `json:"$type"`
+	Images []blueskyImage `json:"images"`
+}
+
+type blueskyImage struct {
+	Image       atproto.Blob        `json:"image"`
+	Alt         string              `json:"alt"`
+	AspectRatio *blueskyAspectRatio `json:"aspectRatio,omitempty"`
+}
+
+type blueskyAspectRatio struct {
+	Width  int `json:"width"`
+	Height int `json:"height"`
+}
+
+func newBlueskyImagesEmbed(images []blueskyImage) *blueskyImagesEmbed {
+	return &blueskyImagesEmbed{Type: "app.bsky.embed.images", Images: images}
+}
+
+func newBlueskyImage(blob atproto.Blob, alt string, width, height int) blueskyImage {
+	img := blueskyImage{Image: blob, Alt: alt}
+	if width > 0 && height > 0 {
+		img.AspectRatio = &blueskyAspectRatio{Width: width, Height: height}
+	}
+	return img
 }
 
 type standardSiteContributor struct {

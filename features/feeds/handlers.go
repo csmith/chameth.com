@@ -165,7 +165,7 @@ func handleNotes(w http.ResponseWriter, r *http.Request) {
 				Title:   noteTitle(note.Text),
 				Link:    templates.SiteURL() + note.Path,
 				Updated: note.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),
-				Content: string(notes.Render(note.Text)),
+				Content: string(notes.Render(note.Text) + notes.ImagesHTML(note.Images, templates.SiteURL())),
 			},
 		)
 	}

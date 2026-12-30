@@ -7,7 +7,15 @@
             Text:
             <textarea class="note-text" name="text" required>{{.Text}}</textarea>
         </label>
-        <p>Published immediately, and posted to Bluesky. Up to 300 characters.</p>
+        <label>
+            Images:
+            <input type="file" class="note-image-input" accept="image/*" multiple/>
+        </label>
+        <p class="note-image-status" role="status"></p>
+        <div class="note-images">
+            {{range .Images}}{{template "note-image" .}}{{end}}
+        </div>
+        <p>Published immediately, and posted to Bluesky. Up to 300 characters and 4 images.</p>
         <input type="submit" value="Post"/>
     </form>
 
@@ -18,6 +26,7 @@
                 <th>ID</th>
                 <th>Posted</th>
                 <th>Text</th>
+                <th>Images</th>
             </tr>
         </thead>
         <tbody>
@@ -26,8 +35,25 @@
                 <td><a href="{{siteURL}}{{.Path}}">{{.ID}}</a></td>
                 <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
                 <td>{{.Text}}</td>
+                <td>{{len .Images}}</td>
             </tr>
             {{end}}
         </tbody>
     </table>
+{{end}}
+
+{{define "note-image"}}
+    <div class="note-image" data-id="{{.MediaID}}">
+        <img src="/media/view/{{.MediaID}}" alt=""/>
+        <input type="hidden" name="image_id" value="{{.MediaID}}"/>
+        <label>
+            Alt text:
+            <textarea name="image_alt">{{.Alt}}</textarea>
+        </label>
+        <div class="note-image-actions">
+            <button type="button" class="note-image-suggest">Suggest alt text</button>
+            <button type="button" class="note-image-remove">Remove</button>
+            <span class="note-image-message" role="status"></span>
+        </div>
+    </div>
 {{end}}

@@ -19,6 +19,7 @@ import (
 
 	"chameth.com/chameth.com/features/media"
 	"chameth.com/chameth.com/features/media/admin/templates"
+	"chameth.com/chameth.com/features/notes"
 	"chameth.com/chameth.com/features/pages"
 	"chameth.com/chameth.com/features/poems"
 	"chameth.com/chameth.com/features/posts"
@@ -597,6 +598,13 @@ func entityPathFor(w http.ResponseWriter, r *http.Request, entityType string, en
 			return "", false
 		}
 		entityPath = game.Path
+	case "note":
+		note, err := notes.GetNoteByID(r.Context(), entityID)
+		if err != nil {
+			http.Error(w, "Entity not found", http.StatusNotFound)
+			return "", false
+		}
+		entityPath = note.Path
 	default:
 		http.Error(w, "Unsupported entity type", http.StatusBadRequest)
 		return "", false

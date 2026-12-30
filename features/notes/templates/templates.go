@@ -20,6 +20,14 @@ type NoteData struct {
 	Path     string
 	Iso      string
 	Friendly string
+	Images   []NoteImage
+}
+
+type NoteImage struct {
+	Path   string
+	Alt    string
+	Width  int
+	Height int
 }
 
 func RenderNote(data NoteData) (template.HTML, error) {
